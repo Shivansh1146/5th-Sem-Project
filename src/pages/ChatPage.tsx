@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, AlertCircle, RefreshCw, Bot } from 'lucide-react';
+import { Loader2, Bot } from 'lucide-react';
 import { getChat, sendQuery, createChat } from '@/services/api';
 import { useChatStore } from '@/store';
 import type { Message, QueryFilters } from '@/types';
@@ -16,39 +16,31 @@ import { ErrorState } from '@/components/common/ErrorBoundary';
 import { useToast } from '@/components/common/Toast';
 import { generateId } from '@/lib/utils';
 
-// Streaming typing effect for assistant messages
-function useStreamingText(fullText: string, isStreaming: boolean) {
-  const [displayed, setDisplayed] = useState('');
-  useEffect(() => {
-    if (!isStreaming) {
-      setDisplayed(fullText);
-      return;
-    }
-    setDisplayed('');
-    let i = 0;
-    const interval = setInterval(() => {
-      i += 3; // chars per tick
-      setDisplayed(fullText.slice(0, i));
-      if (i >= fullText.length) clearInterval(interval);
-    }, 16);
-    return () => clearInterval(interval);
-  }, [fullText, isStreaming]);
-  return displayed;
-}
-
 export function ChatPage() {
   const { id: urlChatId } = useParams<{ id?: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { sidebarOpen, sourcePanelOpen } = useChatStore();
+  const { setSelectedCitation } = useChatStore();
 
   const [localMessages, setLocalMessages] = useState<Message[]>([]);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [streamingText, setStreamingText] = useState('');
   const [activeChatId, setActiveChatId] = useState<string | null>(urlChatId ?? null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const streamIntervalRef = useRef<number | null>(null);
   const isNew = !urlChatId;
+
+  const stopStream = useCallback(() => {
+    if (streamIntervalRef.current !== null) {
+      window.clearInterval(streamIntervalRef.current);
+      streamIntervalRef.current = null;
+    }
+    setStreamingId(null);
+    setStreamingText('');
+  }, []);
+
+  useEffect(() => () => stopStream(), [stopStream]);
 
   // Load existing chat
   const { data: chat, isLoading, isError, refetch } = useQuery({
@@ -58,13 +50,18 @@ export function ChatPage() {
     staleTime: 30_000,
   });
 
-  // Sync loaded messages into local state
+  // Sync route changes and loaded messages
   useEffect(() => {
-    if (chat) {
+    stopStream();
+    setSelectedCitation(null);
+    if (!urlChatId) {
+      setLocalMessages([]);
+      setActiveChatId(null);
+    } else if (chat && chat.id === urlChatId) {
       setLocalMessages(chat.messages);
       setActiveChatId(chat.id);
     }
-  }, [chat]);
+  }, [urlChatId, chat, stopStream, setSelectedCitation]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -76,35 +73,58 @@ export function ChatPage() {
       query,
       filters,
       chatId,
+      regenerate,
     }: {
       query: string;
       filters: QueryFilters;
       chatId: string;
-    }) => sendQuery(chatId, query, filters),
-    onSuccess: (data) => {
-      const streamId = data.assistantMessage.id;
-      setStreamingId(streamId);
+      regenerate?: boolean;
+    }) => sendQuery(chatId, query, filters, { regenerate }),
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['chats'] });
+      queryClient.invalidateQueries({ queryKey: ['chat', variables.chatId] });
 
-      // Stream the response
+      // Replace optimistic user message with persisted backend userMessage
+      setLocalMessages((prev) => {
+        const updated = [...prev];
+        if (!variables.regenerate) {
+          const lastUserIdx = updated.map((m) => m.role).lastIndexOf('user');
+          if (lastUserIdx >= 0) {
+            updated[lastUserIdx] = data.userMessage;
+          }
+        }
+        return updated;
+      });
+
+      const streamId = data.assistantMessage.id;
       const full = data.assistantMessage.content;
-      let i = 0;
+      setStreamingId(streamId);
       setStreamingText('');
-      const interval = setInterval(() => {
-        i += 4;
+
+      let i = 0;
+      const step = Math.max(4, Math.ceil(full.length / 45));
+      streamIntervalRef.current = window.setInterval(() => {
+        i += step;
         setStreamingText(full.slice(0, i));
         if (i >= full.length) {
-          clearInterval(interval);
+          if (streamIntervalRef.current !== null) {
+            window.clearInterval(streamIntervalRef.current);
+            streamIntervalRef.current = null;
+          }
           setStreamingId(null);
           setStreamingText('');
-          // Add the final message
           setLocalMessages((prev) => [...prev, data.assistantMessage]);
         }
       }, 16);
     },
-    onError: () => {
-      toast('Failed to get a response. Please try again.', 'error');
-      // Remove the user message that was optimistically added
-      setLocalMessages((prev) => prev.slice(0, -1));
+    onError: (err, variables) => {
+      toast(
+        err instanceof Error ? err.message : 'Failed to get a response. Please try again.',
+        'error',
+      );
+      if (!variables.regenerate) {
+        setLocalMessages((prev) => prev.slice(0, -1));
+      }
     },
   });
 
@@ -112,30 +132,29 @@ export function ChatPage() {
     async (query: string, filters: QueryFilters) => {
       if (sendMutation.isPending) return;
 
-      // Optimistic user message
-      const userMsg: Message = {
-        id: generateId(),
-        chatId: activeChatId ?? 'new',
-        role: 'user',
-        content: query,
-        timestamp: new Date().toISOString(),
-      };
-
       let chatId = activeChatId;
 
-      // Create new chat if needed
       if (!chatId) {
         try {
           const newChat = await createChat();
           chatId = newChat.id;
           setActiveChatId(chatId);
+          queryClient.setQueryData(['chat', chatId], newChat);
           navigate(`/chat/${chatId}`, { replace: true });
           queryClient.invalidateQueries({ queryKey: ['chats'] });
-        } catch {
-          toast('Failed to create chat', 'error');
+        } catch (err) {
+          toast(err instanceof Error ? err.message : 'Failed to create chat', 'error');
           return;
         }
       }
+
+      const userMsg: Message = {
+        id: generateId(),
+        chatId,
+        role: 'user',
+        content: query,
+        timestamp: new Date().toISOString(),
+      };
 
       setLocalMessages((prev) => [...prev, userMsg]);
       sendMutation.mutate({ query, filters, chatId });
@@ -145,20 +164,21 @@ export function ChatPage() {
 
   const handleRegenerate = useCallback(
     (query: string) => {
-      if (!activeChatId) return;
-      // Remove last assistant message and resend
+      if (!activeChatId || sendMutation.isPending) return;
       setLocalMessages((prev) => {
-        const lastUser = [...prev].reverse().find((m) => m.role === 'user');
-        return prev.filter((m) => m.role !== 'assistant' || prev.indexOf(m) < prev.lastIndexOf(prev.find((p) => p.role === 'assistant')!));
+        const lastAssistantIdx = prev.map((m) => m.role).lastIndexOf('assistant');
+        if (lastAssistantIdx >= 0) {
+          return prev.filter((_, idx) => idx !== lastAssistantIdx);
+        }
+        return prev;
       });
-      sendMutation.mutate({ query, filters: {}, chatId: activeChatId });
+      sendMutation.mutate({ query, filters: {}, chatId: activeChatId, regenerate: true });
     },
     [activeChatId, sendMutation],
   );
 
   const isPending = sendMutation.isPending;
 
-  // Build display messages (include streaming)
   const displayMessages = streamingId
     ? [
         ...localMessages,
@@ -201,7 +221,7 @@ export function ChatPage() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto" role="log" aria-label="Chat messages" aria-live="polite">
-          {isLoading && urlChatId ? (
+          {isLoading && urlChatId && localMessages.length === 0 ? (
             <>
               <ChatMessageSkeleton />
               <ChatMessageSkeleton />
@@ -216,20 +236,24 @@ export function ChatPage() {
           ) : (
             <div className="py-4">
               <AnimatePresence initial={false}>
-                {displayMessages.map((msg) => (
-                  <MessageBubble
-                    key={msg.id}
-                    message={msg}
-                    onRegenerate={
-                      msg.role === 'assistant' && !msg.isStreaming
-                        ? () => {
-                            const lastUser = [...displayMessages].reverse().find((m) => m.role === 'user');
-                            if (lastUser) handleRegenerate(lastUser.content);
-                          }
-                        : undefined
-                    }
-                  />
-                ))}
+                {displayMessages.map((msg, index) => {
+                  const precedingUser = [...displayMessages.slice(0, index)]
+                    .reverse()
+                    .find((m) => m.role === 'user');
+                  const isLastAssistant =
+                    msg.role === 'assistant' && index === displayMessages.length - 1;
+                  return (
+                    <MessageBubble
+                      key={msg.id}
+                      message={msg}
+                      onRegenerate={
+                        isLastAssistant && !msg.isStreaming && precedingUser
+                          ? () => handleRegenerate(precedingUser.content)
+                          : undefined
+                      }
+                    />
+                  );
+                })}
               </AnimatePresence>
 
               {/* Typing indicator */}
@@ -274,7 +298,7 @@ export function ChatPage() {
 
       {/* Right: Source panel */}
       <div className="hidden lg:flex">
-        <SourcePanel />
+        <SourcePanel messages={displayMessages} />
       </div>
     </div>
   );

@@ -1,302 +1,353 @@
-# AcadIQ — RAG-Based Academic Query Assistant
+# AcadIQ — Full-Stack RAG Academic Query Assistant
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
-  <img src="https://img.shields.io/badge/Vite-8-646cff?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/TypeScript-6.0-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-8-646cff?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/TypeScript-6.0-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express 5" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
-  <img src="https://img.shields.io/badge/Theme-ChatGPT_Monochrome-000000?style=for-the-badge&logo=openai&logoColor=white" alt="ChatGPT Theme" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
 
-> **Phase 1 — Complete Frontend & Mock API Engine.**  
-> A high-performance, university knowledge assistant built with React 19, TypeScript, and a ChatGPT-inspired monochromatic design system. Designed to plug directly into a Phase 2 Retrieval-Augmented Generation (RAG) backend via a single environment variable toggle.
+> **Complete Full-Stack Application (Frontend + Express RAG Backend).**  
+> A university academic knowledge assistant built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and an **Express 5** REST API backend with **JWT authentication**, **PDF / DOCX / TXT parsing**, **page-aware retrieval & citation highlighting**, **role-based access control (RBAC)**, and an **admin analytics & document management portal**.
 
 ---
 
-## 📌 Table of Contents
+## Table of Contents
 
-- [Overview](#-overview)
-- [Key Features](#-key-features)
-- [Architecture & Data Flow](#-architecture--data-flow)
-- [Design System (ChatGPT Black & White)](#-design-system-chatgpt-black--white)
-- [Tech Stack](#-tech-stack)
-- [Getting Started](#-getting-started)
-- [Environment Variables](#-environment-variables)
-- [Role-Based Access Control (RBAC)](#-role-based-access-control-rbac)
-- [Folder Structure](#-folder-structure)
-- [Mock vs. Real Backend API Integration](#-mock-vs-real-backend-api-integration)
-- [API Contract Specification (Phase 2 Backend)](#-api-contract-specification-phase-2-backend)
-- [Contributing & License](#-contributing--license)
-
----
-
-## 🌟 Overview
-
-**AcadIQ** solves the information discovery challenge in universities by allowing students and faculty to ask natural-language questions about institutional regulations:
-- **Academics**: Syllabus, examination regulations, grading systems, attendance rules.
-- **Administrative**: Fee schedules, scholarship criteria, refund policies.
-- **Campus Life**: Hostel rules, anti-ragging policies, library guidelines.
-- **Career**: Placement rules, internship criteria, company drive guidelines.
-
-The assistant returns responses **with verifiable source citations** (document name, page number, confidence rating, and matched snippets) retrieved from institutional documents. Administrators have a dedicated dashboard to upload documents, manage vector indexing, and analyze query analytics.
+- [1. Overview](#1-overview)
+- [2. Complete Feature Matrix](#2-complete-feature-matrix)
+- [3. System Architecture](#3-system-architecture)
+- [4. Tech Stack](#4-tech-stack)
+- [5. Prerequisites & Installation](#5-prerequisites--installation)
+- [6. Environment Variables](#6-environment-variables)
+- [7. Running Frontend & Backend](#7-running-frontend--backend)
+- [8. Demo Accounts & Authentication Flow](#8-demo-accounts--authentication-flow)
+- [9. Role-Based Access Control (RBAC)](#9-role-based-access-control-rbac)
+- [10. RAG Indexing & Retrieval Pipeline](#10-rag-indexing--retrieval-pipeline)
+- [11. Complete REST API Reference](#11-complete-rest-api-reference)
+- [12. Design System](#12-design-system)
+- [13. Project Structure](#13-project-structure)
+- [14. Mock Mode vs. Real Backend Mode](#14-mock-mode-vs-real-backend-mode)
+- [15. Academic & Presentation Documentation](#15-academic--presentation-documentation)
+- [16. Troubleshooting](#16-troubleshooting)
+- [17. License](#17-license)
 
 ---
 
-## ✨ Key Features
+## 1. Overview
 
-### 1. 💬 ChatGPT-Style Academic Chat
-- **Monochromatic Interface**: High-contrast, distraction-free conversational canvas with clean typography and rounded input cards.
-- **Simulated Streaming**: Real-time word-by-word streaming animation simulating LLM output.
-- **Source Citations**: Interactive source chips under each response showing document name, page number, and similarity score.
-- **Source Inspection Drawer**: Clicking a citation slides out a document viewer panel with highlighted text excerpts.
-- **Confidence Metrics**: High / Medium / Low confidence badges for academic reliability.
-- **Rich Markdown Formatting**: Supports formatted code snippets, bold academic notices, structured tables, and blockquotes.
-- **Feedback & Regeneration**: Copy to clipboard, regeneration, and thumbs-up / thumbs-down ratings.
-- **Conversation Management**: Searchable chat history, new chat creation, title editing, and deletion.
-- **Query Filtering**: Granular filtering by category (Syllabus, Exam Rules, Fees), department, and semester.
+Universities publish academic rules, syllabi, exam circulars, fee deadlines, hostel policies, and placement criteria across dozens of PDFs, Word documents, and text notices. **AcadIQ** centralizes these documents into an authenticated, searchable knowledge base where:
 
-### 2. 📂 Document Management Center (Admin)
-- **Drag-and-Drop Uploader**: Supports PDF, DOCX, and TXT files up to 50MB with animated upload progression.
-- **Metadata Tagging**: Associate uploads with categories, departments, and semesters.
-- **Document Index Table**: Search, filter by status (`indexed`, `processing`, `failed`), sort by file size or date, and pagination.
-- **Document Operations**: One-click re-indexing trigger and secure document deletion modal.
-
-### 3. 📊 Analytics & Insights Dashboard (Admin)
-- **KPI Metrics**: Total Queries, Active Users, Indexed Documents, Average Response Time, and Student Satisfaction Rate with weekly trend indicators.
-- **Visual Analytics (Recharts)**:
-  - *Queries Over Time*: Interactive line chart showing daily query volume vs. unique users.
-  - *Feedback Distribution*: Radial pie breakdown of student ratings.
-  - *Queries by Category*: Horizontal bar chart highlighting popular query topics.
-- **Quality Assurance**: Lists top asked queries and low-confidence queries needing administrative documentation review.
-
-### 4. 🌗 ChatGPT Black & White Aesthetic
-- Full support for **Light**, **Dark**, and **System** themes.
-- Re-mapped to authentic ChatGPT dark charcoal (`#212121`), sidebar charcoal (`#171717`), and crisp white/black primary accents.
+- **Students** ask natural-language questions, filter by category/department/semester, get structured Markdown answers with confidence ratings and clickable page-level source citations, inspect highlighted excerpts in the Source Panel, preview/download full source documents, and rate answers.
+- **Administrators** upload PDF, DOCX, and TXT files (up to 50 MB), manage and re-index documents with pagination/sorting/filtering, and monitor system usage via an Analytics Dashboard (KPIs, query trends, category breakdowns, feedback split, and low-confidence questions).
 
 ---
 
-## 📐 Architecture & Data Flow
+## 2. Complete Feature Matrix
+
+### Student & Shared Capabilities
+- **Authentication & Account Management**
+  - JWT-based Sign In, Sign Up, Forgot/Reset Password, and persistent session verification (`/api/v1/auth/me`).
+  - Profile management (name, email, department) and email notification toggle persisted on the backend.
+- **ChatGPT-Inspired Conversational Interface**
+  - Streaming answer animation, rich Markdown rendering (`react-markdown` + `remark-gfm`), suggested starter prompts, and multi-turn conversation history.
+  - Sidebar search, create chat, inline rename, delete chat, and **Clear All Chat History** in Settings.
+  - Granular query filters: **Category**, **Department**, and **Semester**.
+  - **Regenerate** response without creating duplicate user messages, **Copy** answer, and **Thumbs Up / Down** feedback persisted to analytics.
+- **Verifiable Citations & Document Viewer**
+  - Interactive **Citation Chips** showing document name, page number, and relevance score.
+  - Slide-out **Source Panel** displaying the matched passage with highlighted text and score bar.
+  - **View Full Document** modal showing extracted page-by-page text and **Download Original** file button.
+- **Theming**
+  - **Light**, **Dark**, and **System** themes isolated independently per Student and Admin session.
+
+### Admin Capabilities
+- **Document Management Center** (`/admin/documents` or `/documents`)
+  - Drag-and-drop multi-file uploader (`PDF`, `DOCX`, `TXT` up to 50 MB) with progress bar, Category, Department, and optional Semester tagging.
+  - Server-side text extraction (`pdf-parse` v2 for PDFs with page count & per-page text, `mammoth` for DOCX, UTF-8 reader for TXT).
+  - Searchable, sortable, filterable, and paginated document index table.
+  - View extracted document content, download original file, one-click **Re-index**, and delete document (removes file from disk + index).
+- **Analytics Dashboard** (`/admin/analytics` or `/analytics`)
+  - **5 KPI Cards:** Total Queries, Active Users, Documents Indexed, Avg Response Time (`s`), and Satisfaction Rate (`%`).
+  - **Charts (`Recharts`):** Queries Over Time (line chart), Feedback Distribution (donut chart), and Queries by Category (horizontal bar chart).
+  - **Quality Tables:** Top Asked Questions and Unanswered / Low Confidence Questions needing attention.
+
+---
+
+## 3. System Architecture
 
 ```mermaid
 graph TD
-    A[Student / Admin User] -->|Natural Language Query| B[AcadIQ UI Component Layer]
-    B --> C[State Management - Zustand]
-    B --> D[Query / Cache Layer - TanStack Query]
-    D --> E[API Service Layer: src/services/api.ts]
-    
-    E -->|VITE_USE_MOCK=true| F[Realistic Mock Simulation Engine]
-    F -->|Simulated Latency & Citations| B
-    
-    E -->|VITE_USE_MOCK=false| G[FastAPI / RAG Vector Backend]
-    G --> H[LangChain / LlamaIndex Pipeline]
-    H --> I[(Vector Database / Qdrant / Pinecone)]
-    G -->|Answer + Citations + Confidence| D
+    U[Student / Admin Browser] -->|React 19 + Vite| FE[Frontend SPA]
+    FE -->|Zustand Persist| ST[Auth, Role Session & Theme Stores]
+    FE -->|TanStack Query| API[src/services/api.ts]
+
+    API -->|VITE_USE_MOCK=true| MOCK[In-Browser Mock Engine]
+    API -->|VITE_USE_MOCK=false + JWT Bearer| BE[Express 5 REST API :8000]
+
+    BE -->|Zod Validation + bcryptjs + JWT| AUTH[Auth & RBAC Middleware]
+    BE -->|Multer + pdf-parse + mammoth| EXT[Document Extractor & Chunker]
+    EXT -->|Page-Indexed Chunks| DB[(server/data/database.json)]
+    EXT -->|Original Files| FS[(server/uploads/)]
+    BE -->|Keyword + Phrase Scorer| RAG[RAG Answer & Citation Synthesizer]
+    RAG --> DB
 ```
 
 ---
 
-## 🎨 Design System (ChatGPT Black & White)
+## 4. Tech Stack
 
-AcadIQ follows OpenAI's signature design principles:
+### Frontend
+- **Framework:** React 19, TypeScript 6, Vite 8
+- **Routing:** React Router v7
+- **State & Data Fetching:** Zustand v5 (with `persist`), TanStack Query v5
+- **Styling & UI:** Tailwind CSS v4, Radix UI (`Dialog`, `DropdownMenu`, `Tooltip`), Framer Motion, Lucide React
+- **Forms & Validation:** React Hook Form + Zod (`@hookform/resolvers`)
+- **Charts, Markdown & Uploads:** Recharts, `react-markdown`, `remark-gfm`, `react-dropzone`
 
-| Element | Light Mode | Dark Mode |
-|---|---|---|
-| **App Canvas** | `#ffffff` (Pure White) | `#212121` (Signature Charcoal) |
-| **Sidebar / Cards** | `#f9f9f9` (Off-white) | `#171717` (Deep Neutral) |
-| **User Message Bubble** | `#f4f4f4` (Light Gray) | `#2f2f2f` (Elevated Charcoal) |
-| **Primary Buttons** | `#0d0d0d` (Solid Black) | `#ffffff` (Solid White) |
-| **Borders** | `#e5e5e5` (Soft Gray) | `#303030` (Subtle Dark Border) |
-| **Text Primary** | `#0d0d0d` (Rich Black) | `#ececec` (High Contrast White) |
-| **Text Muted** | `#8e8e8e` (Medium Gray) | `#737373` (Muted Gray) |
-| **Typography** | `Inter`, system-ui, sans-serif | `Inter`, system-ui, sans-serif |
-
----
-
-## 💻 Tech Stack
-
-- **Core**: React 19, TypeScript 6, Vite 8
-- **Styling**: Tailwind CSS v4, Vanilla CSS Design Tokens
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Primitives**: Radix UI (Dropdown Menu, Dialog, Tooltip)
-- **State Management**: [Zustand v5](https://github.com/pmndrs/zustand)
-- **Data Fetching**: [TanStack Query v5](https://tanstack.com/query)
-- **Charts**: [Recharts](https://recharts.org/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **Form Handling**: React Hook Form + Zod
-- **Markdown**: `react-markdown` + `remark-gfm`
-- **File Uploading**: `react-dropzone`
+### Backend
+- **Server:** Node.js (v24+ / v18+), Express 5, CORS
+- **Auth & Security:** `jsonwebtoken` (7-day JWTs), `bcryptjs` password hashing, `zod` request validation
+- **File Upload & Parsing:** `multer` (50 MB limit), `pdf-parse` v2 (`PDFParse`), `mammoth` (DOCX)
+- **Storage:** Serialized JSON datastore (`server/data/database.json`) and local upload directory (`server/uploads/`)
 
 ---
 
-## 🚀 Getting Started
+## 5. Prerequisites & Installation
 
 ### Prerequisites
-- Node.js (v18 or higher recommended)
-- npm, yarn, or pnpm
+- **Node.js** `v20.12+` or `v24+` (uses native `process.loadEnvFile` if `.env` is present; Node `v24.18.0` tested)
+- **npm** (comes with Node.js)
 
 ### Installation
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Shivansh1146/5th-Sem-Project.git
-   cd 5th-Sem-Project
-   ```
+```bash
+# 1. Clone the repository
+git clone https://github.com/Shivansh1146/5th-Sem-Project.git
+cd 5th-Sem-Project
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+# 2. Install dependencies
+npm install
 
-3. **Configure Environment Variables:**
-   ```bash
-   cp .env.example .env
-   ```
-
-4. **Start the local development server:**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-5. **Type checking:**
-   ```bash
-   npm run build
-   ```
-
----
-
-## 🔑 Role-Based Access Control (RBAC)
-
-The application includes built-in role simulation. On the **Login** and **Sign Up** pages, select your role:
-
-| Role | Access Level | Available Routes |
-|---|---|---|
-| **Student** | Academic query access, citation reading, feedback | `/`, `/chat`, `/chat/:id`, `/settings` |
-| **Admin** | Full student capabilities + document indexing & system analytics | `/`, `/chat`, `/chat/:id`, `/settings`, `/admin/documents` (or `/documents`), `/admin/analytics` (or `/analytics`) |
-
-### Session & Theme Isolation
-* **Independent Sessions:** Student and Admin accounts maintain completely isolated state and authentication in Zustand.
-* **Independent Themes:** Switching between Light and Dark mode in the Student portal does not affect the Admin portal's theme.
-* **1-Click Portal Switcher:** Easily toggle between Student and Admin environments via the sidebar user dropdown or in Settings.
-* **Route Protection & Fallback:** Attempting to access an Admin route as a student displays an **Admin Access Required** security screen with an instant 1-click switch button.
-
----
-
-## 📁 Folder Structure
-
+# 3. Create your .env file (if not already present)
+cp .env.example .env
 ```
+
+---
+
+## 6. Environment Variables
+
+Configure `.env` in the project root (matches `.env.example`):
+
+```env
+# Set to "false" to use the real Express backend, or "true" for frontend-only mock mode
+VITE_USE_MOCK=false
+
+# Backend API base URL consumed by Vite frontend
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+
+# Express server configuration
+PORT=8000
+JWT_SECRET=replace-with-a-long-random-secret
+DATA_DIR=server/data
+UPLOAD_DIR=server/uploads
+```
+
+> **Note:** On production deployments, always set `JWT_SECRET` to a strong random string.
+
+---
+
+## 7. Running Frontend & Backend
+
+Open **two terminals** in the project root:
+
+**Terminal 1 — Start the Backend API Server (`http://localhost:8000/api/v1`):**
+```bash
+npm run server
+```
+
+**Terminal 2 — Start the Frontend Vite Dev Server (`http://localhost:5173`):**
+```bash
+npm run dev
+```
+
+Open **[http://localhost:5173](http://localhost:5173)** in your browser.
+
+### Additional Scripts
+
+| Script | Command | Description |
+|---|---|---|
+| `npm run server` | `node server/index.js` | Starts the Express backend on `PORT` (default `8000`) |
+| `npm run start` | `node server/index.js` | Production start script for the backend |
+| `npm run dev` | `vite` | Starts the Vite frontend development server |
+| `npm run build` | `vite build` | Builds the production frontend bundle into `dist/` |
+| `npm run preview` | `vite preview` | Previews the built `dist/` frontend locally |
+| `npx tsc --noEmit` | — | Runs strict TypeScript type checking |
+
+---
+
+## 8. Demo Accounts & Authentication Flow
+
+When `server/data/database.json` does not exist yet, the backend automatically seeds two accounts and a sample indexed document (`server/test-document.txt`):
+
+| Role | Email | Password | Capabilities |
+|---|---|---|---|
+| **Student** | `student@acadiq.edu` | `password123` | Chat, filters, citations, document viewer/download, feedback, settings |
+| **Admin** | `admin@acadiq.edu` | `password123` | All Student features + Document Upload/Re-index/Delete & Analytics Dashboard |
+
+On the **Login** page, you can either enter credentials manually, use the **Fill Student Demo** / **Fill Admin Demo** quick-fill buttons, register a new account via **Sign Up**, or reset a password via **Forgot password?**.
+
+---
+
+## 9. Role-Based Access Control (RBAC)
+
+- **Route Guards:** `ProtectedRoute` enforces authentication and role checks (`requiredRole="admin"` on `/admin/documents`, `/documents`, `/admin/analytics`, and `/analytics`).
+- **Backend RBAC:** Every `/api/v1/*` route (except `/health` and `/auth/login|signup|reset-password`) requires a valid JWT Bearer token. Admin document management (`GET/POST/DELETE /documents*`) and `GET /analytics` require `role === "admin"`.
+- **Isolated Sessions & Themes:** Student and Admin sessions store independent user profiles, JWT tokens, and theme preferences (`light` / `dark` / `system`). Switching roles uses the saved token if you have already signed into both roles, or redirects to `/login?role=<target>` to authenticate.
+
+---
+
+## 10. RAG Indexing & Retrieval Pipeline
+
+1. **Upload & Extraction (`POST /api/v1/documents/upload`):**
+   - Accepts `.pdf`, `.docx`, and `.txt` files via `multer` (max 50 MB).
+   - Extracts text and page boundaries (`PDFParse.getText()` for PDFs, `mammoth.extractRawText()` for DOCX, UTF-8 read for TXT).
+   - Saves document metadata, `pageCount`, and `pages[]` into `database.json` with status `"indexed"`.
+2. **Chunking & Scoring (`searchDocuments`):**
+   - Filters indexed documents by optional `category`, `department` (`"All Departments"` matches universally), and `semester`.
+   - Splits each page into overlapping 750-character chunks (150-character overlap), strips stopwords, scores token overlap + partial matches + exact phrase boost, and deduplicates top results.
+3. **Answer & Citation Generation (`POST /api/v1/chats/:chatId/query`):**
+   - Synthesizes a formatted Markdown response highlighting the top matching sentences and supporting sources.
+   - Attaches up to 3 `Citation` objects (`documentId`, `documentName`, `pageNumber`, `relevanceScore`, `snippet`, `matchedText`) and assigns `high` (`>= 65`), `medium` (`>= 35`), or `low` confidence.
+
+---
+
+## 11. Complete REST API Reference
+
+Base URL: `http://localhost:8000/api/v1`
+
+### Health & Authentication
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/health` | Public | API health check |
+| `POST` | `/auth/signup` | Public | Register a new `student` or `admin` account |
+| `POST` | `/auth/login` | Public | Sign in and receive `{ user, token }` |
+| `POST` | `/auth/reset-password` | Public | Reset account password by email |
+| `GET` | `/auth/me` | Bearer | Validate token and fetch current user |
+| `PATCH` | `/auth/profile` | Bearer | Update `name`, `email`, `department`, `semester`, `notificationsEnabled` |
+
+### Chats & Queries
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/chats` | Bearer | List current user's chat summaries |
+| `POST` | `/chats` | Bearer | Create a new chat |
+| `DELETE` | `/chats` | Bearer | Delete all chats & messages for current user |
+| `GET` | `/chats/:chatId` | Bearer | Get full chat with sorted messages & citations |
+| `PATCH` | `/chats/:chatId` | Bearer | Rename chat title |
+| `DELETE` | `/chats/:chatId` | Bearer | Delete a specific chat (`204 No Content`) |
+| `POST` | `/chats/:chatId/query` | Bearer | Send query (`{ query, filters, regenerate }`) and get cited answer |
+| `POST` | `/feedback` | Bearer | Submit `up` or `down` rating for an assistant message |
+
+### Documents & Analytics
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/documents/:id/content` | Bearer | Fetch extracted text & pages (indexed docs for students, all for admins) |
+| `GET` | `/documents/:id/download` | Bearer | Download original uploaded file |
+| `GET` | `/documents` | Admin | Paginated, filtered, sortable document list |
+| `POST` | `/documents/upload` | Admin | Multipart upload (`file`, `category`, `department`, `semester?`) |
+| `POST` | `/documents/:id/reindex` | Admin | Re-extract and re-index a document |
+| `DELETE` | `/documents/:id` | Admin | Delete document from disk and database (`204 No Content`) |
+| `GET` | `/analytics` | Admin | KPIs, time series, categories, feedback split, top & low-confidence questions |
+
+---
+
+## 12. Design System
+
+AcadIQ uses a high-contrast ChatGPT-inspired monochromatic palette defined via CSS custom properties in `src/index.css`:
+
+| Token / Element | Light Mode | Dark Mode |
+|---|---|---|
+| **App Canvas (`--bg-app`)** | `#ffffff` | `#212121` |
+| **Sidebar / Surface (`--bg-surface`)** | `#f9f9f9` | `#171717` |
+| **User Message Bubble** | `#f4f4f4` | `#2f2f2f` |
+| **Primary Action Button** | `#0d0d0d` (white text) | `#ffffff` (dark text) |
+| **Borders (`--border-color`)** | `#e5e5e5` | `#303030` |
+| **Primary Text (`--text-primary`)** | `#0d0d0d` | `#ececec` |
+
+---
+
+## 13. Project Structure
+
+```text
 5th-Sem-Project/
-├── public/                 # Static assets & favicons
+├── server/
+│   ├── index.js                     # Express 5 API, JWT auth, RBAC, Multer, RAG & analytics
+│   ├── test-document.txt            # Default sample academic regulation seeded on first boot
+│   ├── data/                        # Runtime JSON database (gitignored)
+│   └── uploads/                     # Runtime uploaded files (gitignored)
 ├── src/
-│   ├── components/         # Reusable design system components
-│   │   ├── common/         # ThemeProvider, ErrorBoundary, Toast
-│   │   └── ui/             # Button, Input, Badge, Dialog, Skeleton, Tooltip
-│   ├── features/           # Feature-specific modules
-│   │   ├── auth/           # ProtectedRoute, role authorization guards
-│   │   ├── chat/           # MessageBubble, InputBar, CitationChip, SourcePanel, Sidebar
-│   │   └── documents/      # DropZone, Document table row actions
-│   ├── layouts/            # AppLayout (Sidebar + Main) & AuthLayout
-│   ├── lib/                # Constants, helpers, utility functions
-│   ├── mocks/              # Mock dataset for university queries & documents
-│   ├── pages/              # LandingPage, ChatPage, DocumentsPage, AnalyticsPage, etc.
-│   ├── services/           # API abstraction layer (Mock vs Real HTTP client)
-│   ├── store/              # Zustand stores (Auth, Theme, Chat)
-│   ├── types/              # Comprehensive TypeScript interfaces
-│   ├── App.tsx             # Root router configuration
-│   ├── index.css           # Tailwind v4 theme tokens & markdown styling
-│   └── main.tsx            # React application entry point
-├── .env.example            # Environment template
-├── tsconfig.json           # TypeScript configuration
-├── vite.config.ts          # Vite bundler configuration
-├── AcadIQ_Project_Presentation.pptx  # 16:9 PowerPoint Presentation Deck
-├── PROJECT_MASTER_DETAILS_FOR_PPT.md # Master A-to-Z Technical Dossier
+│   ├── components/
+│   │   ├── common/
+│   │   │   ├── DocumentViewerDialog.tsx  # Full extracted document viewer & download modal
+│   │   │   ├── ErrorBoundary.tsx
+│   │   │   ├── ThemeProvider.tsx
+│   │   │   └── Toast.tsx
+│   │   └── ui/                      # Badge, Button, Dialog, Input, Select, Skeleton, Tooltip
+│   ├── features/
+│   │   ├── auth/ProtectedRoute.tsx  # Auth & Admin RBAC route guards
+│   │   ├── chat/                    # ChatSidebar, CitationChip, InputBar, MessageBubble, SourcePanel, SuggestedQuestions
+│   │   └── documents/DropZone.tsx   # Multi-file drag & drop uploader with progress & metadata
+│   ├── layouts/                     # AppLayout.tsx, AuthLayout.tsx
+│   ├── lib/                         # constants.ts, utils.ts
+│   ├── mocks/data.ts                # Mock mode dataset & fallback generator
+│   ├── pages/                       # LandingPage, LoginPage, SignupPage, ChatPage, DocumentsPage, AnalyticsPage, SettingsPage, NotFoundPage
+│   ├── services/api.ts              # Unified HTTP + Mock API client
+│   ├── store/index.ts               # Zustand Auth, Role Session, Theme & Chat stores
+│   ├── types/index.ts               # Shared TypeScript interfaces
+│   ├── App.tsx                      # Router & providers
+│   ├── index.css                    # Tailwind v4 & CSS theme tokens
+│   └── main.tsx                     # App entry point
+├── public/                          # Static assets & icons
+├── .env.example                     # Environment configuration template
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+├── AcadIQ_Project_Presentation.pptx # 16:9 project presentation deck
+├── COMPLETE_ACADEMIC_COMPENDIUM.md  # Academic report & viva reference
+├── PROJECT_MASTER_DETAILS_FOR_PPT.md
 └── README.md
 ```
 
 ---
 
-## 🎯 Presentation & Viva Resources
+## 14. Mock Mode vs. Real Backend Mode
 
-* **PowerPoint Deck:** [`AcadIQ_Project_Presentation.pptx`](file:///c:/Users/shivansh/Desktop/5th%20Sem%20project/AcadIQ_Project_Presentation.pptx) — A 10-slide 16:9 widescreen presentation deck styled with the ChatGPT dark aesthetic.
-* **Claude / Presentation AI Master Dossier:** [`PROJECT_MASTER_DETAILS_FOR_PPT.md`](file:///c:/Users/shivansh/Desktop/5th%20Sem%20project/PROJECT_MASTER_DETAILS_FOR_PPT.md) — Comprehensive A-to-Z technical documentation and prompt ready to copy-paste into Claude for generating customized slide decks and reports.
+You can run AcadIQ either connected to the Express backend or standalone in mock mode:
 
-
----
-
-## 🔌 Mock vs. Real Backend API Integration
-
-The application is architected so that **zero frontend UI components** need to change when connecting your Python / FastAPI RAG backend in Phase 2:
-
-1. Open `.env`
-2. Change `VITE_USE_MOCK` to `false`:
-   ```env
-   VITE_USE_MOCK=false
-   VITE_API_BASE_URL=http://localhost:8000/api/v1
-   ```
-3. All service calls in `src/services/api.ts` automatically switch to real HTTP REST requests with automatic JWT Bearer token injection.
+- **Full-Stack Mode (Default in `.env`):** `VITE_USE_MOCK=false` — all requests go to `VITE_API_BASE_URL` (`http://localhost:8000/api/v1`) with real JWT tokens, file uploads, and persistent storage.
+- **Frontend-Only Mock Mode:** Set `VITE_USE_MOCK=true` in `.env` and restart `npm run dev` to explore the UI without running `npm run server`.
 
 ---
 
-## 📋 API Contract Specification (Phase 2 Backend)
+## 15. Academic & Presentation Documentation
 
-Your Phase 2 backend (e.g. FastAPI + LangChain/LlamaIndex) should implement the following endpoints:
-
-### Authentication
-- `POST /auth/login` → `{ email, password, role }` → Returns `{ user, token }`
-- `POST /auth/signup` → `{ name, email, password, role }` → Returns `{ user, token }`
-
-### Chat & Retrieval
-- `GET /chats` → Returns array of chat summaries.
-- `POST /chats` → Create new conversation.
-- `GET /chats/:id` → Retrieve conversation history with message citations.
-- `POST /chats/:id/query` →
-  ```json
-  {
-    "query": "What is the passing criteria for Semester 5 End Terms?",
-    "filters": {
-      "category": "Exam Rules",
-      "department": "Computer Science",
-      "semester": 5
-    }
-  }
-  ```
-  Returns:
-  ```json
-  {
-    "userMessage": { "id": "msg-1", "content": "..." },
-    "assistantMessage": {
-      "id": "msg-2",
-      "content": "According to Section 4.2 of the Examination Regulations...",
-      "confidence": "high",
-      "citations": [
-        {
-          "id": "cit-1",
-          "documentName": "Exam_Regulations_2024.pdf",
-          "pageNumber": 14,
-          "relevanceScore": 96,
-          "snippet": "Students must secure a minimum of 40% in internal and external...",
-          "matchedText": "40% in internal and external"
-        }
-      ]
-    }
-  }
-  ```
-- `POST /feedback` → `{ messageId, value: "up" | "down" }`
-
-### Documents & Indexing
-- `GET /documents` → Query parameters: `search`, `category`, `department`, `page`, `pageSize`, `sortBy`, `sortDir`.
-- `POST /documents/upload` → `multipart/form-data` with `file`, `category`, `department`.
-- `POST /documents/:id/reindex` → Triggers embedding recalculation in vector store.
-- `DELETE /documents/:id` → Removes file and vectors.
-
-### Analytics
-- `GET /analytics` → Returns KPIs, query volume timelines, feedback distributions, and top/low confidence questions.
+- **Presentation Deck:** [`AcadIQ_Project_Presentation.pptx`](./AcadIQ_Project_Presentation.pptx)
+- **Academic Compendium:** [`COMPLETE_ACADEMIC_COMPENDIUM.md`](./COMPLETE_ACADEMIC_COMPENDIUM.md)
+- **PPT Master Reference:** [`PROJECT_MASTER_DETAILS_FOR_PPT.md`](./PROJECT_MASTER_DETAILS_FOR_PPT.md)
 
 ---
 
-## 📜 Contributing & License
+## 16. Troubleshooting
 
-This project was created for the 5th Semester University Capstone. Contributions, feature proposals, and pull requests are welcome.
+- **`401 Unauthorized` or login fails on startup:** Ensure `npm run server` is running on port `8000` and `.env` has `VITE_USE_MOCK=false` and `VITE_API_BASE_URL=http://localhost:8000/api/v1`.
+- **Documents page shows "Admin Access Required":** Sign in with an admin account (`admin@acadiq.edu` / `password123`) or use **Switch to Admin Portal** in the sidebar/settings.
+- **No citations found when asking a question:** Check if your uploaded document is in `indexed` status under **Documents**, or clear active Category / Department / Semester filters in the chat input bar.
+- **Port `8000` or `5173` already in use:** Change `PORT` in `.env` (and update `VITE_API_BASE_URL` accordingly), then restart both servers.
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+---
+
+## 17. License
+
+Created for the 5th Semester University Capstone Project. Distributed under the **MIT License**.

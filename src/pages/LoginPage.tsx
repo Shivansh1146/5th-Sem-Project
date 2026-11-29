@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Eye, EyeOff, Mail, Lock, GraduationCap, ShieldCheck } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { Dialog, DialogContent } from '@/components/ui/Dialog';
 import { useAuthStore } from '@/store';
-import { login } from '@/services/api';
+import { IS_MOCK_MODE, login, resetPassword } from '@/services/api';
 import { ROUTES } from '@/lib/constants';
 import { useToast } from '@/components/common/Toast';
 import type { UserRole } from '@/types';
@@ -24,10 +24,19 @@ type FormData = z.infer<typeof schema>;
 
 export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetNewPw, setResetNewPw] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
+
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { login: storeLogin } = useAuthStore();
   const { toast } = useToast();
+
+  const initialRole: UserRole =
+    searchParams.get('role') === 'admin' ? 'admin' : 'student';
 
   const {
     register,
@@ -37,8 +46,15 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { role: 'student' },
+    defaultValues: { role: initialRole },
   });
+
+  useEffect(() => {
+    const paramRole = searchParams.get('role');
+    if (paramRole === 'admin' || paramRole === 'student') {
+      setValue('role', paramRole);
+    }
+  }, [searchParams, setValue]);
 
   const selectedRole = watch('role');
 
@@ -46,11 +62,44 @@ export function LoginPage() {
     try {
       const res = await login(data.email, data.password, data.role);
       storeLogin(res.user, res.token);
-      toast('Welcome back! 👋', 'success');
+      toast('Welcome back!', 'success');
       const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
-      navigate(from || ROUTES.CHAT, { replace: true });
+      if (from && from !== ROUTES.LOGIN) {
+        navigate(from, { replace: true });
+      } else {
+        navigate(data.role === 'admin' ? ROUTES.DOCUMENTS : ROUTES.CHAT, { replace: true });
+      }
     } catch (err) {
-      toast('Invalid credentials. Please try again.', 'error');
+      toast(
+        err instanceof Error ? err.message : 'Invalid credentials. Please try again.',
+        'error',
+      );
+    }
+  };
+
+  const fillDemo = (role: UserRole) => {
+    setValue('role', role);
+    setValue('email', role === 'admin' ? 'admin@acadiq.edu' : 'student@acadiq.edu');
+    setValue('password', 'password123');
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetEmail.trim() || resetNewPw.length < 6) {
+      toast('Enter a valid email and password (6+ characters)', 'error');
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const res = await resetPassword(resetEmail.trim(), resetNewPw);
+      toast(res.message, 'success');
+      setForgotOpen(false);
+      setResetEmail('');
+      setResetNewPw('');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Failed to reset password', 'error');
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -84,7 +133,7 @@ export function LoginPage() {
                 )}
               >
                 <Icon className={cn('h-5 w-5', selectedRole === value ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]')} />
-                <span className={cn('text-sm font-semibold text-[var(--text-primary)]')}>
+                <span className="text-sm font-semibold text-[var(--text-primary)]">
                   {label}
                 </span>
                 <span className="text-xs text-[var(--text-muted)]">{desc}</span>
@@ -128,9 +177,13 @@ export function LoginPage() {
             <input type="checkbox" className="rounded border-[var(--border-color)] accent-black dark:accent-white" />
             Remember me
           </label>
-          <a href="#" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium underline">
+          <button
+            type="button"
+            onClick={() => setForgotOpen(true)}
+            className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium underline"
+          >
             Forgot password?
-          </a>
+          </button>
         </div>
 
         <Button type="submit" variant="primary" size="lg" loading={isSubmitting} className="mt-2 w-full">
@@ -145,13 +198,63 @@ export function LoginPage() {
         </Link>
       </p>
 
-      {/* Demo hint */}
-      <div className="mt-6 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-color)] p-3.5">
-        <p className="text-xs text-[var(--text-muted)] text-center">
-          <span className="font-medium text-[var(--text-secondary)]">Demo:</span> Any email + password (6+ chars) works.
-          Choose your role above.
-        </p>
+      {/* Demo credentials */}
+      <div className="mt-6 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-color)] p-3.5 space-y-2">
+        {IS_MOCK_MODE ? (
+          <p className="text-xs text-[var(--text-muted)] text-center">
+            <span className="font-medium text-[var(--text-secondary)]">Mock Mode:</span> Any email + password (6+ chars) works.
+          </p>
+        ) : (
+          <>
+            <p className="text-xs text-[var(--text-muted)] text-center">
+              <span className="font-medium text-[var(--text-secondary)]">Demo Accounts</span> (password:{' '}
+              <code className="text-[var(--text-primary)]">password123</code>)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => fillDemo('student')}>
+                Fill Student Demo
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => fillDemo('admin')}>
+                Fill Admin Demo
+              </Button>
+            </div>
+          </>
+        )}
       </div>
+
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent
+          title="Reset Password"
+          description="Enter your registered account email and a new password."
+        >
+          <form onSubmit={handleResetPassword} className="space-y-4 mt-2">
+            <Input
+              id="reset-email"
+              type="email"
+              label="Account Email"
+              placeholder="student@acadiq.edu"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+            />
+            <Input
+              id="reset-new-password"
+              type="password"
+              label="New Password"
+              placeholder="Minimum 6 characters"
+              value={resetNewPw}
+              onChange={(e) => setResetNewPw(e.target.value)}
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setForgotOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary" loading={resetLoading}>
+                Update Password
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

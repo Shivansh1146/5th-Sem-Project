@@ -1,13 +1,17 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Sun, Moon, Monitor, Trash2, User, Bell, Shield, ChevronRight, GraduationCap, ShieldCheck } from 'lucide-react';
+import { Sun, Moon, Monitor, Trash2, User, Bell, Shield, GraduationCap, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useAuthStore, useThemeStore } from '../store';
+import { useAuthStore, useThemeStore, useChatStore } from '../store';
+import { updateProfile, clearChatHistory } from '../services/api';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useToast } from '../components/common/Toast';
+import { ROUTES } from '../lib/constants';
 import { getInitials, cn } from '../lib/utils';
 import type { Theme } from '../types';
 import { Dialog, DialogContent } from '../components/ui/Dialog';
@@ -41,9 +45,14 @@ function Section({ title, icon: Icon, children }: { title: string; icon: React.E
 export function SettingsPage() {
   const { user, updateUser, logout, switchRole } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
+  const { setActiveChatId, setSelectedCitation } = useChatStore();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
   const [clearHistoryOpen, setClearHistoryOpen] = useState(false);
-  const [notifications, setNotifications] = useState(true);
+  const [clearing, setClearing] = useState(false);
+  const [notifications, setNotifications] = useState(user?.notificationsEnabled ?? true);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ProfileData>({
     resolver: zodResolver(profileSchema),
@@ -61,18 +70,63 @@ export function SettingsPage() {
         email: user.email,
         department: user.department ?? '',
       });
+      setNotifications(user.notificationsEnabled ?? true);
     }
   }, [user, reset]);
 
   const onSave = async (data: ProfileData) => {
-    await new Promise((r) => setTimeout(r, 800));
-    updateUser({ name: data.name, email: data.email, department: data.department });
-    toast('Profile updated successfully', 'success');
+    try {
+      const res = await updateProfile({
+        name: data.name,
+        email: data.email,
+        department: data.department,
+      });
+      updateUser(res.user);
+      toast('Profile updated successfully', 'success');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Failed to update profile', 'error');
+    }
   };
 
-  const handleClearHistory = () => {
-    toast('Chat history cleared', 'success');
-    setClearHistoryOpen(false);
+  const handleToggleNotifications = async () => {
+    const next = !notifications;
+    setNotifications(next);
+    try {
+      const res = await updateProfile({ notificationsEnabled: next });
+      updateUser(res.user);
+      toast(`Email notifications ${next ? 'enabled' : 'disabled'}`, 'info');
+    } catch (err) {
+      setNotifications(!next);
+      toast(err instanceof Error ? err.message : 'Failed to update notification setting', 'error');
+    }
+  };
+
+  const handleClearHistory = async () => {
+    setClearing(true);
+    try {
+      await clearChatHistory();
+      setActiveChatId(null);
+      setSelectedCitation(null);
+      queryClient.invalidateQueries({ queryKey: ['chats'] });
+      queryClient.removeQueries({ queryKey: ['chat'] });
+      toast('Chat history cleared', 'success');
+      setClearHistoryOpen(false);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Failed to clear chat history', 'error');
+    } finally {
+      setClearing(false);
+    }
+  };
+
+  const handleRoleSwitch = () => {
+    const target = user?.role === 'admin' ? 'student' : 'admin';
+    const switched = switchRole(target);
+    if (!switched) {
+      toast(`Sign in with a ${target} account to switch portals`, 'info');
+      navigate(`${ROUTES.LOGIN}?role=${target}`);
+      return;
+    }
+    toast(`Switched to ${target === 'admin' ? 'Admin' : 'Student'} Portal`, 'info');
   };
 
   return (
@@ -110,11 +164,7 @@ export function SettingsPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              const target = user?.role === 'admin' ? 'student' : 'admin';
-              switchRole(target);
-              toast(`Switched to ${target === 'admin' ? 'Admin' : 'Student'} Portal`, 'info');
-            }}
+            onClick={handleRoleSwitch}
             className="flex-shrink-0"
           >
             {user?.role === 'admin' ? 'Switch to Student' : 'Switch to Admin'}
@@ -197,7 +247,7 @@ export function SettingsPage() {
               <p className="text-xs text-[var(--text-muted)] mt-0.5">Receive updates about system changes</p>
             </div>
             <button
-              onClick={() => setNotifications((n) => !n)}
+              onClick={handleToggleNotifications}
               aria-checked={notifications}
               role="switch"
               aria-label="Toggle email notifications"
@@ -235,10 +285,18 @@ export function SettingsPage() {
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30">
               <div>
-                <p className="text-sm font-medium text-red-600 dark:text-red-400">Sign out everywhere</p>
-                <p className="text-xs text-red-400 mt-0.5">Sign out from all devices</p>
+                <p className="text-sm font-medium text-red-600 dark:text-red-400">Sign out</p>
+                <p className="text-xs text-red-400 mt-0.5">End your current session</p>
               </div>
-              <Button variant="danger" size="sm" onClick={logout} id="signout-btn">
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  logout();
+                  navigate(ROUTES.LOGIN);
+                }}
+                id="signout-btn"
+              >
                 Sign Out
               </Button>
             </div>
@@ -254,7 +312,7 @@ export function SettingsPage() {
         >
           <div className="flex justify-end gap-2 mt-4">
             <Button variant="secondary" onClick={() => setClearHistoryOpen(false)}>Cancel</Button>
-            <Button variant="danger" onClick={handleClearHistory} id="confirm-clear-history-btn">
+            <Button variant="danger" loading={clearing} onClick={handleClearHistory} id="confirm-clear-history-btn">
               Clear History
             </Button>
           </div>

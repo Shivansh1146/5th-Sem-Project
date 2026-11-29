@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog, DialogContent } from '@/components/ui/Dialog';
 import { DocumentRowSkeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/common/ErrorBoundary';
+import { DocumentViewerDialog } from '@/components/common/DocumentViewerDialog';
 import { useToast } from '@/components/common/Toast';
 import { CATEGORIES, DEPARTMENTS, STATUS_LABELS } from '@/lib/constants';
 import { formatBytes, formatDate, cn } from '@/lib/utils';
@@ -58,6 +59,7 @@ export function DocumentsPage() {
   const [sortBy, setSortBy] = useState<SortKey>('uploadDate');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [deleteTarget, setDeleteTarget] = useState<Document | null>(null);
+  const [viewTarget, setViewTarget] = useState<Document | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -70,19 +72,21 @@ export function DocumentsPage() {
     mutationFn: deleteDocument,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
       toast('Document deleted successfully', 'success');
       setDeleteTarget(null);
     },
-    onError: () => toast('Failed to delete document', 'error'),
+    onError: (err) => toast(err instanceof Error ? err.message : 'Failed to delete document', 'error'),
   });
 
   const reindexMutation = useMutation({
     mutationFn: reindexDocument,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents'] });
-      toast('Document queued for re-indexing', 'info');
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      toast('Document re-indexed successfully', 'success');
     },
-    onError: () => toast('Re-index failed', 'error'),
+    onError: (err) => toast(err instanceof Error ? err.message : 'Re-index failed', 'error'),
   });
 
   const handleSort = (key: SortKey) => {
@@ -215,7 +219,10 @@ export function DocumentsPage() {
                     sideOffset={4}
                     className="z-50 w-44 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow-xl)]"
                   >
-                    <DropdownMenu.Item className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] cursor-pointer outline-none hover:bg-[var(--bg-muted)] transition-colors">
+                    <DropdownMenu.Item
+                      onSelect={() => setViewTarget(doc)}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] cursor-pointer outline-none hover:bg-[var(--bg-muted)] transition-colors"
+                    >
                       <Eye className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                       View Document
                     </DropdownMenu.Item>
@@ -274,9 +281,16 @@ export function DocumentsPage() {
       {/* Upload Dialog */}
       <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
         <DialogContent title="Upload Documents" description="Add new documents to the knowledge base for indexing." className="max-w-lg">
-          <DropZone onUploaded={() => { queryClient.invalidateQueries({ queryKey: ['documents'] }); setUploadOpen(false); }} />
+          <DropZone onUploaded={() => { queryClient.invalidateQueries({ queryKey: ['documents'] }); queryClient.invalidateQueries({ queryKey: ['analytics'] }); setUploadOpen(false); }} />
         </DialogContent>
       </Dialog>
+
+      {/* Document Viewer Dialog */}
+      <DocumentViewerDialog
+        documentId={viewTarget?.id ?? null}
+        initialTitle={viewTarget?.name}
+        onClose={() => setViewTarget(null)}
+      />
 
       {/* Delete confirm Dialog */}
       <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>

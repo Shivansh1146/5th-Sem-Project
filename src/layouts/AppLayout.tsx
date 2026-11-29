@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   GraduationCap,
@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAuthStore, useThemeStore } from '../store';
+import { useToast } from '../components/common/Toast';
 import { ROUTES } from '../lib/constants';
 import { cn, getInitials } from '../lib/utils';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
@@ -31,7 +32,9 @@ const NAV_ITEMS = [
 function Sidebar({ onClose }: { onClose?: () => void }) {
   const { user, logout, switchRole } = useAuthStore();
   const { theme, setTheme } = useThemeStore();
+  const { toast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const visibleNav = NAV_ITEMS.filter((item) => user && item.roles.includes(user.role));
 
@@ -41,10 +44,17 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
   };
 
   const handleRoleSwitch = (targetRole: 'student' | 'admin') => {
-    switchRole(targetRole);
+    const switched = switchRole(targetRole);
+    if (!switched) {
+      toast(`Sign in with a ${targetRole} account to access the ${targetRole === 'admin' ? 'Admin' : 'Student'} Portal`, 'info');
+      navigate(`${ROUTES.LOGIN}?role=${targetRole}`);
+      onClose?.();
+      return;
+    }
     if (targetRole === 'student' && (location.pathname.includes('/analytics') || location.pathname.includes('/documents'))) {
       navigate(ROUTES.CHAT);
     }
+    onClose?.();
   };
 
   const themeOptions = [

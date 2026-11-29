@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Runtime backend data & uploads
+server/data/
+server/uploads/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

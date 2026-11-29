@@ -2,12 +2,14 @@ import {
   type AuthResponse,
   type Chat,
   type ChatSummary,
+  type DocumentContent,
   type DocumentListParams,
   type PaginatedDocuments,
   type AnalyticsData,
   type Message,
   type QueryFilters,
   type FeedbackValue,
+  type User,
 } from '../types';
 import {
   mockChatSummaries,
@@ -20,54 +22,99 @@ import {
 import { sleep, generateId } from '../lib/utils';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
+export const IS_MOCK_MODE = USE_MOCK;
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
 // ─── Real HTTP helper (used when USE_MOCK = false) ────────────────────────────
 
 async function http<T>(path: string, options?: RequestInit): Promise<T> {
   const token = localStorage.getItem('rag_token');
+  const headers: Record<string, string> = {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...((options?.headers as Record<string, string>) || {}),
+  };
+  if (options?.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
     ...options,
+    headers,
   });
+
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: 'Unknown error' }));
+    const err = await res.json().catch(() => ({ message: `Request failed (HTTP ${res.status})` }));
     throw new Error(err.message || `HTTP ${res.status}`);
   }
-  return res.json();
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
+  const text = await res.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
 }
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
-export async function login(email: string, _password: string, role: 'student' | 'admin'): Promise<AuthResponse> {
+export async function login(email: string, password: string, role: 'student' | 'admin'): Promise<AuthResponse> {
   if (USE_MOCK) {
-    await sleep(800);
+    await sleep(600);
     const user = role === 'admin' ? mockUsers.admin : mockUsers.student;
     return { user: { ...user, email }, token: `mock-token-${generateId()}` };
   }
   return http<AuthResponse>('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password: _password, role }),
+    body: JSON.stringify({ email, password, role }),
   });
 }
 
 export async function signup(
   name: string,
   email: string,
-  _password: string,
+  password: string,
   role: 'student' | 'admin',
 ): Promise<AuthResponse> {
   if (USE_MOCK) {
-    await sleep(1000);
+    await sleep(600);
     const base = role === 'admin' ? mockUsers.admin : mockUsers.student;
     return { user: { ...base, name, email, id: generateId() }, token: `mock-token-${generateId()}` };
   }
   return http<AuthResponse>('/auth/signup', {
     method: 'POST',
-    body: JSON.stringify({ name, email, password: _password, role }),
+    body: JSON.stringify({ name, email, password, role }),
+  });
+}
+
+export async function resetPassword(email: string, newPassword: string): Promise<{ success: boolean; message: string }> {
+  if (USE_MOCK) {
+    await sleep(500);
+    return { success: true, message: 'Password updated successfully' };
+  }
+  return http<{ success: boolean; message: string }>('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ email, newPassword }),
+  });
+}
+
+export async function getMe(): Promise<{ user: User }> {
+  if (USE_MOCK) {
+    return { user: mockUsers.student };
+  }
+  return http<{ user: User }>('/auth/me');
+}
+
+export async function updateProfile(
+  updates: Partial<Pick<User, 'name' | 'email' | 'department' | 'semester' | 'notificationsEnabled'>>,
+): Promise<{ user: User }> {
+  if (USE_MOCK) {
+    await sleep(400);
+    return { user: { ...mockUsers.student, ...updates } };
+  }
+  return http<{ user: User }>('/auth/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(updates),
   });
 }
 
@@ -76,7 +123,7 @@ export async function signup(
 export async function getChatHistory(): Promise<ChatSummary[]> {
   if (USE_MOCK) {
     await sleep(300);
-    return mockChatSummaries;
+    return [...mockChatSummaries];
   }
   return http<ChatSummary[]>('/chats');
 }
@@ -86,22 +133,30 @@ export async function getChat(id: string): Promise<Chat> {
     await sleep(200);
     const chat = mockChats.find((c) => c.id === id);
     if (!chat) throw new Error('Chat not found');
-    return chat;
+    return { ...chat, messages: [...chat.messages] };
   }
   return http<Chat>(`/chats/${id}`);
 }
 
 export async function deleteChat(id: string): Promise<void> {
   if (USE_MOCK) {
-    await sleep(300);
+    await sleep(200);
     return;
   }
   return http<void>(`/chats/${id}`, { method: 'DELETE' });
 }
 
+export async function clearChatHistory(): Promise<void> {
+  if (USE_MOCK) {
+    await sleep(200);
+    return;
+  }
+  return http<void>('/chats', { method: 'DELETE' });
+}
+
 export async function renameChat(id: string, title: string): Promise<void> {
   if (USE_MOCK) {
-    await sleep(300);
+    await sleep(200);
     return;
   }
   return http<void>(`/chats/${id}`, {
@@ -128,10 +183,11 @@ export async function createChat(): Promise<Chat> {
 export async function sendQuery(
   chatId: string,
   query: string,
-  _filters?: QueryFilters,
+  filters?: QueryFilters,
+  options?: { regenerate?: boolean },
 ): Promise<{ userMessage: Message; assistantMessage: Message }> {
   if (USE_MOCK) {
-    await sleep(1200 + Math.random() * 800);
+    await sleep(800 + Math.random() * 400);
     const now = new Date().toISOString();
     const mockResp = generateMockResponse(query);
     const userMsg: Message = {
@@ -148,13 +204,13 @@ export async function sendQuery(
       content: mockResp.content,
       citations: mockResp.citations,
       confidence: mockResp.confidence,
-      timestamp: new Date(Date.now() + 2000).toISOString(),
+      timestamp: new Date(Date.now() + 1000).toISOString(),
     };
     return { userMessage: userMsg, assistantMessage: assistantMsg };
   }
   return http<{ userMessage: Message; assistantMessage: Message }>(`/chats/${chatId}/query`, {
     method: 'POST',
-    body: JSON.stringify({ query, filters: _filters }),
+    body: JSON.stringify({ query, filters, regenerate: options?.regenerate }),
   });
 }
 
@@ -162,7 +218,7 @@ export async function sendQuery(
 
 export async function listDocuments(params?: DocumentListParams): Promise<PaginatedDocuments> {
   if (USE_MOCK) {
-    await sleep(400);
+    await sleep(300);
     let docs = [...mockDocuments];
     if (params?.search) {
       const q = params.search.toLowerCase();
@@ -192,8 +248,53 @@ export async function listDocuments(params?: DocumentListParams): Promise<Pagina
     const paginated = docs.slice((page - 1) * pageSize, page * pageSize);
     return { data: paginated, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
   }
-  const qs = new URLSearchParams(params as Record<string, string>).toString();
-  return http<PaginatedDocuments>(`/documents?${qs}`);
+
+  const sp = new URLSearchParams();
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        sp.set(key, String(value));
+      }
+    });
+  }
+  const qs = sp.toString();
+  return http<PaginatedDocuments>(`/documents${qs ? `?${qs}` : ''}`);
+}
+
+export async function getDocumentContent(id: string): Promise<DocumentContent> {
+  if (USE_MOCK) {
+    await sleep(200);
+    const doc = mockDocuments.find((d) => d.id === id) ?? mockDocuments[0];
+    return {
+      ...doc,
+      extractedText: doc.description ?? 'Preview not available in mock mode.',
+      pages: [{ num: 1, text: doc.description ?? 'Preview not available in mock mode.' }],
+    };
+  }
+  return http<DocumentContent>(`/documents/${id}/content`);
+}
+
+export async function downloadDocument(id: string, filename: string): Promise<void> {
+  if (USE_MOCK) {
+    throw new Error('File download requires the backend server');
+  }
+  const token = localStorage.getItem('rag_token');
+  const res = await fetch(`${API_BASE}/documents/${id}/download`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: 'Download failed' }));
+    throw new Error(err.message || `HTTP ${res.status}`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 export async function uploadDocument(
@@ -202,9 +303,8 @@ export async function uploadDocument(
   onProgress?: (pct: number) => void,
 ): Promise<void> {
   if (USE_MOCK) {
-    // Simulate upload progress
-    for (let i = 0; i <= 100; i += 10) {
-      await sleep(150);
+    for (let i = 0; i <= 100; i += 20) {
+      await sleep(100);
       onProgress?.(i);
     }
     return;
@@ -223,15 +323,26 @@ export async function uploadDocument(
     xhr.upload.addEventListener('progress', (e) => {
       if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
     });
-    xhr.onload = () => (xhr.status < 400 ? resolve() : reject(new Error(xhr.responseText)));
-    xhr.onerror = () => reject(new Error('Upload failed'));
+    xhr.onload = () => {
+      if (xhr.status < 400) {
+        resolve();
+      } else {
+        try {
+          const parsed = JSON.parse(xhr.responseText);
+          reject(new Error(parsed.message || 'Upload failed'));
+        } catch {
+          reject(new Error(xhr.responseText || `Upload failed (HTTP ${xhr.status})`));
+        }
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error during upload'));
     xhr.send(form);
   });
 }
 
 export async function deleteDocument(id: string): Promise<void> {
   if (USE_MOCK) {
-    await sleep(400);
+    await sleep(300);
     return;
   }
   return http<void>(`/documents/${id}`, { method: 'DELETE' });
@@ -239,7 +350,7 @@ export async function deleteDocument(id: string): Promise<void> {
 
 export async function reindexDocument(id: string): Promise<void> {
   if (USE_MOCK) {
-    await sleep(600);
+    await sleep(400);
     return;
   }
   return http<void>(`/documents/${id}/reindex`, { method: 'POST' });
@@ -249,7 +360,7 @@ export async function reindexDocument(id: string): Promise<void> {
 
 export async function getAnalytics(): Promise<AnalyticsData> {
   if (USE_MOCK) {
-    await sleep(600);
+    await sleep(400);
     return mockAnalytics;
   }
   return http<AnalyticsData>('/analytics');

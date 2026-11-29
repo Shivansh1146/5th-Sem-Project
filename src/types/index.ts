@@ -16,6 +16,7 @@ export interface User {
   role: UserRole;
   department?: string;
   semester?: number;
+  notificationsEnabled?: boolean;
   avatarUrl?: string;
   createdAt: string;
 }
@@ -86,6 +87,16 @@ export interface Document {
   pageCount?: number;
   uploadedBy: string;
   description?: string;
+}
+
+export interface DocumentPage {
+  num: number;
+  text: string;
+}
+
+export interface DocumentContent extends Document {
+  extractedText: string;
+  pages: DocumentPage[];
 }
 
 export interface DocumentListParams {

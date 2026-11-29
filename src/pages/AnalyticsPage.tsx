@@ -137,6 +137,10 @@ export function AnalyticsPage() {
           <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4">Feedback Distribution</h2>
           {isLoading ? (
             <div className="skeleton h-52 rounded-xl" />
+          ) : data!.feedbackSplit.every((f) => f.value === 0) ? (
+            <div className="h-[210px] flex items-center justify-center text-xs text-[var(--text-muted)]">
+              No feedback submitted yet
+            </div>
           ) : (
             <ResponsiveContainer width="100%" height={210}>
               <PieChart>
@@ -176,6 +180,10 @@ export function AnalyticsPage() {
           <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4">Queries by Category</h2>
           {isLoading ? (
             <div className="skeleton h-52 rounded-xl" />
+          ) : data!.topCategories.length === 0 ? (
+            <div className="h-[220px] flex items-center justify-center text-xs text-[var(--text-muted)]">
+              No category data yet
+            </div>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data!.topCategories} layout="vertical" margin={{ top: 0, right: 16, left: 60, bottom: 0 }}>
@@ -200,9 +208,12 @@ export function AnalyticsPage() {
         <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5">
           <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4">Top Asked Questions</h2>
           <div className="space-y-3">
-            {isLoading
-              ? Array.from({ length: 5 }).map((_, i) => <div key={i} className="skeleton h-10 rounded-lg" />)
-              : data!.topQuestions.map((q, i) => (
+            {isLoading ? (
+              Array.from({ length: 5 }).map((_, i) => <div key={i} className="skeleton h-10 rounded-lg" />)
+            ) : data!.topQuestions.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)] py-8 text-center">No questions asked yet</p>
+            ) : (
+              data!.topQuestions.map((q, i) => (
                   <div key={q.id} className="flex items-start gap-3">
                     <span className="text-xs font-bold text-[var(--text-muted)] w-5 mt-0.5 flex-shrink-0">#{i + 1}</span>
                     <div className="flex-1 min-w-0">
@@ -215,7 +226,8 @@ export function AnalyticsPage() {
                       </div>
                     </div>
                   </div>
-                ))}
+                ))
+            )}
           </div>
         </div>
       </div>
@@ -236,11 +248,18 @@ export function AnalyticsPage() {
               </tr>
             </thead>
             <tbody>
-              {isLoading
-                ? Array.from({ length: 4 }).map((_, i) => (
-                    <tr key={i}><td colSpan={4}><div className="skeleton h-8 my-2 rounded-lg" /></td></tr>
-                  ))
-                : data!.lowConfidenceQuestions.map((q) => (
+              {isLoading ? (
+                Array.from({ length: 4 }).map((_, i) => (
+                  <tr key={i}><td colSpan={4}><div className="skeleton h-8 my-2 rounded-lg" /></td></tr>
+                ))
+              ) : data!.lowConfidenceQuestions.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-8 text-center text-xs text-[var(--text-muted)]">
+                    No low-confidence questions recorded
+                  </td>
+                </tr>
+              ) : (
+                data!.lowConfidenceQuestions.map((q) => (
                     <tr key={q.id} className="border-b border-[var(--border-muted)] last:border-0">
                       <td className="py-3 pr-4 text-sm text-[var(--text-primary)] max-w-xs">{q.question}</td>
                       <td className="py-3 pr-4">
@@ -257,7 +276,8 @@ export function AnalyticsPage() {
                       <td className="py-3 pr-4 text-sm text-[var(--text-secondary)]">{q.asked}</td>
                       <td className="py-3 text-sm text-[var(--text-muted)]">{formatRelative(q.lastAsked)}</td>
                     </tr>
-                  ))}
+                  ))
+              )}
             </tbody>
           </table>
         </div>

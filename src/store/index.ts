@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User, Theme, UserRole } from '../types';
 import { mockUsers } from '../mocks/data';
+import { IS_MOCK_MODE, getMe } from '../services/api';
 
 // ─── Role Session ─────────────────────────────────────────────────────────────
 
@@ -23,28 +24,26 @@ interface AuthState {
   login: (user: User, token: string) => void;
   logout: () => void;
   updateUser: (updates: Partial<User>) => void;
-  switchRole: (targetRole: UserRole) => void;
+  switchRole: (targetRole: UserRole) => boolean;
 }
 
-const initialStudentSession: RoleSession = {
-  user: mockUsers.student,
-  token: 'mock-student-token',
-  theme: 'dark',
-};
+const isMockToken = (t: string | null | undefined) => !t || t.startsWith('mock-');
 
-const initialAdminSession: RoleSession = {
-  user: mockUsers.admin,
-  token: 'mock-admin-token',
-  theme: 'dark',
-};
+const initialStudentSession: RoleSession = IS_MOCK_MODE
+  ? { user: mockUsers.student, token: 'mock-student-token', theme: 'dark' }
+  : { user: null, token: null, theme: 'dark' };
+
+const initialAdminSession: RoleSession = IS_MOCK_MODE
+  ? { user: mockUsers.admin, token: 'mock-admin-token', theme: 'dark' }
+  : { user: null, token: null, theme: 'dark' };
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       activeRole: 'student',
-      user: mockUsers.student,
-      token: 'mock-student-token',
-      isAuthenticated: true,
+      user: IS_MOCK_MODE ? mockUsers.student : null,
+      token: IS_MOCK_MODE ? 'mock-student-token' : null,
+      isAuthenticated: IS_MOCK_MODE,
       studentSession: initialStudentSession,
       adminSession: initialAdminSession,
 
@@ -78,14 +77,13 @@ export const useAuthStore = create<AuthState>()(
               isAuthenticated: false,
               studentSession: { ...state.studentSession, user: null, token: null },
             };
-          } else {
-            return {
-              user: null,
-              token: null,
-              isAuthenticated: false,
-              adminSession: { ...state.adminSession, user: null, token: null },
-            };
           }
+          return {
+            user: null,
+            token: null,
+            isAuthenticated: false,
+            adminSession: { ...state.adminSession, user: null, token: null },
+          };
         });
       },
 
@@ -110,11 +108,27 @@ export const useAuthStore = create<AuthState>()(
       switchRole: (targetRole) => {
         const state = get();
         const session = targetRole === 'admin' ? state.adminSession : state.studentSession;
-        const targetUser = session.user ?? (targetRole === 'admin' ? mockUsers.admin : mockUsers.student);
-        const targetToken = session.token ?? (targetRole === 'admin' ? 'mock-admin-token' : 'mock-student-token');
-        localStorage.setItem('rag_token', targetToken);
 
-        // Apply this role's isolated theme preference
+        if (!IS_MOCK_MODE) {
+          if (!session.user || isMockToken(session.token)) {
+            return false;
+          }
+          localStorage.setItem('rag_token', session.token!);
+          useThemeStore.getState().setTheme(session.theme);
+          set({
+            activeRole: targetRole,
+            user: session.user,
+            token: session.token,
+            isAuthenticated: true,
+          });
+          return true;
+        }
+
+        const targetUser =
+          session.user ?? (targetRole === 'admin' ? mockUsers.admin : mockUsers.student);
+        const targetToken =
+          session.token ?? (targetRole === 'admin' ? 'mock-admin-token' : 'mock-student-token');
+        localStorage.setItem('rag_token', targetToken);
         useThemeStore.getState().setTheme(session.theme);
 
         set({
@@ -123,6 +137,7 @@ export const useAuthStore = create<AuthState>()(
           token: targetToken,
           isAuthenticated: true,
         });
+        return true;
       },
     }),
     {
@@ -135,6 +150,44 @@ export const useAuthStore = create<AuthState>()(
         studentSession: state.studentSession,
         adminSession: state.adminSession,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (!state || IS_MOCK_MODE) return;
+
+        // Clean any leftover mock sessions when running against the real backend
+        const studentClean = isMockToken(state.studentSession?.token)
+          ? { user: null, token: null, theme: state.studentSession?.theme ?? 'dark' }
+          : state.studentSession;
+        const adminClean = isMockToken(state.adminSession?.token)
+          ? { user: null, token: null, theme: state.adminSession?.theme ?? 'dark' }
+          : state.adminSession;
+
+        if (isMockToken(state.token)) {
+          localStorage.removeItem('rag_token');
+          useAuthStore.setState({
+            user: null,
+            token: null,
+            isAuthenticated: false,
+            studentSession: studentClean,
+            adminSession: adminClean,
+          });
+          return;
+        }
+
+        localStorage.setItem('rag_token', state.token!);
+        useAuthStore.setState({
+          studentSession: studentClean,
+          adminSession: adminClean,
+        });
+
+        // Verify token against backend and refresh user profile
+        getMe()
+          .then(({ user }) => {
+            useAuthStore.getState().login(user, state.token!);
+          })
+          .catch(() => {
+            useAuthStore.getState().logout();
+          });
+      },
     },
   ),
 );
@@ -164,7 +217,6 @@ export const useThemeStore = create<ThemeState>()(
           adminTheme: role === 'admin' ? theme : state.adminTheme,
         }));
 
-        // Persist theme to active role's session
         if (role === 'admin') {
           useAuthStore.setState((s) => ({
             adminSession: { ...s.adminSession, theme },

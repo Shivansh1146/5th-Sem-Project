@@ -1,7 +1,6 @@
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store';
 import { ROUTES } from '@/lib/constants';
-import { mockUsers } from '@/mocks/data';
 import { Button } from '@/components/ui/Button';
 import { ShieldAlert, ArrowLeft, ShieldCheck } from 'lucide-react';
 import type { UserRole } from '@/types';
@@ -21,6 +20,13 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
   }
 
   if (requiredRole && user?.role !== requiredRole) {
+    const handleAdminSwitch = () => {
+      const switched = switchRole('admin');
+      if (!switched) {
+        navigate(`${ROUTES.LOGIN}?role=admin`, { state: { from: location } });
+      }
+    };
+
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] p-6 text-center">
         <div className="h-16 w-16 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)] flex items-center justify-center mb-4 shadow-sm">
@@ -42,13 +48,11 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
           </Button>
           <Button
             variant="primary"
-            onClick={() => {
-              switchRole('admin');
-            }}
+            onClick={handleAdminSwitch}
             className="flex items-center gap-2"
           >
             <ShieldCheck className="h-4 w-4" />
-            Switch to Admin Demo
+            Sign in as Admin
           </Button>
         </div>
       </div>
@@ -59,7 +63,13 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
 }
 
 export function GuestRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuthStore();
-  if (isAuthenticated) return <Navigate to={ROUTES.CHAT} replace />;
+  const { isAuthenticated, user } = useAuthStore();
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const requestedRole = params.get('role');
+
+  if (isAuthenticated && (!requestedRole || user?.role === requestedRole)) {
+    return <Navigate to={ROUTES.CHAT} replace />;
+  }
   return <>{children}</>;
 }

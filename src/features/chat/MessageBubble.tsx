@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ThumbsUp, ThumbsDown, Copy, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Message, Citation } from '@/types';
 import { Badge } from '@/components/ui/Badge';
@@ -37,11 +37,20 @@ export function MessageBubble({ message, onRegenerate }: MessageBubbleProps) {
   const [localFeedback, setLocalFeedback] = useState(feedback);
   const [showCitations, setShowCitations] = useState(true);
 
+  useEffect(() => {
+    setLocalFeedback(feedback);
+  }, [feedback, id]);
+
   const feedbackMutation = useMutation({
     mutationFn: (value: 'up' | 'down') => submitFeedback(id, value),
     onSuccess: (_, value) => {
       setLocalFeedback(value);
+      queryClient.invalidateQueries({ queryKey: ['chat', message.chatId] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
       toast(value === 'up' ? 'Thanks for the positive feedback!' : 'Thanks for your feedback. We\'ll improve.', 'info');
+    },
+    onError: (err) => {
+      toast(err instanceof Error ? err.message : 'Failed to submit feedback', 'error');
     },
   });
 

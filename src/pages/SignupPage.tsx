@@ -49,10 +49,13 @@ export function SignupPage() {
     try {
       const res = await signup(data.name, data.email, data.password, data.role);
       storeLogin(res.user, res.token);
-      toast('Account created! Welcome to AcadIQ 🎓', 'success');
-      navigate(ROUTES.CHAT, { replace: true });
+      toast('Account created! Welcome to AcadIQ', 'success');
+      navigate(data.role === 'admin' ? ROUTES.DOCUMENTS : ROUTES.CHAT, { replace: true });
     } catch (err) {
-      toast('Signup failed. Please try again.', 'error');
+      toast(
+        err instanceof Error ? err.message : 'Signup failed. Please try again.',
+        'error',
+      );
     }
   };
 
