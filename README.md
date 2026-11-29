@@ -181,6 +181,7 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 |---|---|---|
 | `npm run server` | `node server/index.js` | Starts the Express backend on `PORT` (default `8000`) |
 | `npm run start` | `node server/index.js` | Production start script for the backend |
+| `node server/seed-gu-docs.mjs` | — | Seeds the RAG database exclusively with official Galgotias University, Greater Noida documents |
 | `npm run dev` | `vite` | Starts the Vite frontend development server |
 | `npm run build` | `vite build` | Builds the production frontend bundle into `dist/` |
 | `npm run preview` | `vite preview` | Previews the built `dist/` frontend locally |
@@ -221,6 +222,12 @@ On the **Login** page, you can either enter credentials manually, use the **Fill
 3. **Answer & Citation Generation (`POST /api/v1/chats/:chatId/query`):**
    - Synthesizes a formatted Markdown response highlighting the top matching sentences and supporting sources.
    - Attaches up to 3 `Citation` objects (`documentId`, `documentName`, `pageNumber`, `relevanceScore`, `snippet`, `matchedText`) and assigns `high` (`>= 65`), `medium` (`>= 35`), or `low` confidence.
+4. **Official Galgotias University, Greater Noida Knowledge Base (`server/gu-docs/`):**
+   - Run `node server/seed-gu-docs.mjs` (after starting the backend at least once so `server/data/database.json` exists) to replace any sample documents with the 4 official Galgotias University, Greater Noida knowledge documents:
+     - `Galgotias_University_Official_Overview.txt` (Overview, leadership, NAAC A+ 3.37 CGPA, NIRF/THE/QS rankings, 25 schools & departments, official portals)
+     - `Galgotias_Programs_Fees_Admission_Guide.txt` (UG/PG/Ph.D. programs, tuition fees, eligibility, hostel & mess fees, scholarship waivers)
+     - `Galgotias_Academic_Rules_Examination_Grading.txt` (75% attendance rule, IA/MTE/SEE passing criteria, 10-point relative grading, SGPA/CGPA, academic calendar)
+     - `Galgotias_Placements_Campus_Life.txt` (Placement stats, top recruiters, MoUs, clubs, sports, campus life)
 
 ---
 
@@ -284,6 +291,8 @@ AcadIQ uses a high-contrast ChatGPT-inspired monochromatic palette defined via C
 5th-Sem-Project/
 ├── server/
 │   ├── index.js                     # Express 5 API, JWT auth, RBAC, Multer, RAG & analytics
+│   ├── seed-gu-docs.mjs             # Seeds official Galgotias University, Greater Noida docs into DB
+│   ├── gu-docs/                     # Official Galgotias University, Greater Noida knowledge base (.txt)
 │   ├── test-document.txt            # Default sample academic regulation seeded on first boot
 │   ├── data/                        # Runtime JSON database (gitignored)
 │   └── uploads/                     # Runtime uploaded files (gitignored)

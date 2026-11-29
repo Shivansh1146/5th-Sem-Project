@@ -1,0 +1,126 @@
+GALGOTIAS UNIVERSITY — ACADEMIC RULES, EXAMINATION & GRADING SYSTEM
+======================================================================
+Source: galgotiasuniversity.edu.in (Official Website)
+Document Type: Academic Regulations & Examination Guidelines
+
+ATTENDANCE POLICY
+=================
+Minimum Requirement:
+Students must maintain a MINIMUM OF 75% ATTENDANCE in lectures, tutorials, and practical sessions for each course individually to be eligible to appear in:
+- Mid-Term Examinations (MTE)
+- Semester End Examinations / School End Examinations (SEE/ETE)
+
+Strict Enforcement:
+- The university strictly monitors attendance through the student ERP portal
+- Falling below 75% results in being DEBARRED (detained) from appearing in examinations
+- Debarred status is recorded as "DE" (Detained) in the grade sheet
+
+Medical/Emergency Exceptions:
+- A small buffer exists for medical emergencies or unforeseen family issues
+- Official relaxation requires valid medical documentation approved through proper university channels
+- Students detained due to low attendance may need to maintain 90–100% attendance in a special makeup period to clear eligibility
+
+EXAMINATION STRUCTURE & ASSESSMENT
+====================================
+
+Components of Evaluation:
+
+1. Internal Assessment (IA) / Continuous Assessment Test (CAT):
+   - Carried out continuously via quizzes, assignments, projects, and class tests
+   - Conducted throughout the semester
+
+2. Mid-Term Examination (MTE):
+   - Conducted midway through each semester
+   - Usually held around October/November (Odd Semester) and March (Even Semester)
+   - Covers syllabus up to that point in the semester
+
+3. Semester End Examination (SEE) / End Term Examination (ETE):
+   - Final comprehensive exam held at the end of the term
+   - Covers the full semester syllabus
+   - Usually held around December/January (Odd Semester) and May/June (Even Semester)
+
+Passing Criteria:
+- Students must secure a minimum COMPOSITE SCORE OF 40% overall (combining IA, MTE, and SEE/ETE)
+- A mandatory minimum score of 25% must be achieved independently in the End Term Examination (SEE/ETE) to pass a course
+- Failing to meet these criteria results in a grade of "F" (Fail)
+
+Best Component / Multiple Cycles Policy:
+- Component-wise maximum marks across multiple valid exam cycles/attempts can be factored for final result computation in improvement cases
+
+Summer Term / Backlog Clearance:
+- Offered optionally by departments for students who failed or were detained
+- Enables clearing backlogs without losing an entire academic year
+- Subject to stringent attendance rules during the summer term
+
+GRADING SYSTEM
+===============
+Galgotias University follows a Relative Grading System on a 10-point scale governed by UGC guidelines.
+
+| Letter Grade | Description  | Grade Point |
+|--------------|--------------|-------------|
+| O            | Outstanding  | 10.0        |
+| A+           | Excellent    | 9.0         |
+| A            | Very Good    | 8.0         |
+| B+           | Good         | 7.0         |
+| B            | Above Average| 6.0         |
+| C            | Average      | 5.0         |
+| P            | Pass         | 4.0         |
+| F            | Fail         | 0.0         |
+| AB           | Absent       | 0.0         |
+| DE           | Detained     | —           |
+
+CGPA / SGPA Calculation:
+- Performance is calculated using Semester Grade Point Average (SGPA)
+- Cumulative Grade Point Average (CGPA) is calculated across all semesters
+- Both are based on the credits assigned to each course (Credit-based system)
+
+Formula:
+SGPA = (Sum of (Course Credit × Grade Point)) / (Sum of Course Credits) for a given semester
+CGPA = (Sum of (Course Credit × Grade Point)) / (Sum of Course Credits) across all semesters
+
+ACADEMIC CALENDAR
+==================
+The university runs on a SEMESTER-BASED SYSTEM with two primary terms per academic year:
+
+Odd Semester (Fall Session):
+- Begins: July / August
+- Mid-Term Examinations: October / November
+- End-Term Examinations: December / January
+
+Even Semester (Winter/Spring Session):
+- Begins: January / February
+- Mid-Term Examinations: March
+- End-Term Examinations: May / June
+
+Summer Term:
+- Follows the even semester
+- For remedial classes, summer courses, and backlog clearances
+
+Important Note: Exact dates shift slightly year by year. Students should check the active ERP portal or official notice boards for the exact academic calendar updates.
+
+CREDIT SYSTEM
+==============
+Galgotias University follows a Credit-Based Semester System (CBSS):
+- Each course is assigned credits based on contact hours per week
+- Lecture (L): 1 hour/week = 1 credit
+- Tutorial (T): 1 hour/week = 1 credit
+- Practical (P): 2 hours/week = 1 credit
+- Typical B.Tech course: 3 credits (L=3, T=1, P=0 or L=3, T=0, P=2)
+
+BACKLOG / REAPPEAR POLICY
+===========================
+- Students who score "F" in a course can reappear in the next semester's ETE
+- Backlog papers are listed in the grade sheet until cleared
+- Students with backlogs are allowed to progress to the next semester (subject to maximum backlog limits set by the university)
+- Final degree is awarded only after clearing all backlogs
+
+ERP PORTAL
+===========
+Students access all academic information through the university's online ERP (Enterprise Resource Planning) portal:
+- Online attendance tracking
+- Result and grade card access
+- Fee payment
+- Examination form submission
+- Academic calendar
+- Library resources access
+URL: erp.galgotiasuniversity.edu.in
