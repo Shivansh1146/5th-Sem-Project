@@ -9,8 +9,8 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
 
-> **Complete Full-Stack Application (Frontend + Express RAG Backend).**  
-> A university academic knowledge assistant built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and an **Express 5** REST API backend with **JWT authentication**, **PDF / DOCX / TXT parsing**, **page-aware retrieval & citation highlighting**, **role-based access control (RBAC)**, and an **admin analytics & document management portal**.
+> **Complete Full-Stack Application (Frontend + Express RAG Backend) — Live at [acadiq-galgotias.onrender.com](https://acadiq-galgotias.onrender.com)**  
+> A **Galgotias University, Greater Noida** academic knowledge assistant built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and an **Express 5** REST API backend with **JWT authentication**, **PDF / DOCX / TXT parsing**, **page-aware retrieval & citation highlighting**, **role-based access control (RBAC)**, and an **admin analytics & document management portal**.
 
 ---
 
@@ -32,7 +32,8 @@
 - [14. Mock Mode vs. Real Backend Mode](#14-mock-mode-vs-real-backend-mode)
 - [15. Academic & Presentation Documentation](#15-academic--presentation-documentation)
 - [16. Troubleshooting](#16-troubleshooting)
-- [17. License](#17-license)
+- [17. Deployment (Render / Vercel)](#17-deployment-render--vercel)
+- [18. License](#18-license)
 
 ---
 
@@ -191,7 +192,7 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 ## 8. Demo Accounts & Authentication Flow
 
-When `server/data/database.json` does not exist yet, the backend automatically seeds two accounts and a sample indexed document (`server/test-document.txt`):
+When `server/data/database.json` does not exist yet, the backend automatically seeds two accounts and the 4 official **Galgotias University, Greater Noida** documents from `server/gu-docs/`:
 
 | Role | Email | Password | Capabilities |
 |---|---|---|---|
