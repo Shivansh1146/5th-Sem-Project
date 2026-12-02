@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: acadiq-galgotias
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: VITE_USE_MOCK
+        value: "false"

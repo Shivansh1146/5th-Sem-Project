@@ -54,29 +54,66 @@ async function loadDb() {
     };
   } catch {
     const password = await bcrypt.hash("password123", 10);
-    const sampleDocPath = path.resolve("server/test-document.txt");
-    let seededDocs = [];
-    try {
-      const sampleText = await fs.readFile(sampleDocPath, "utf8");
-      const sampleStat = await fs.stat(sampleDocPath);
-      seededDocs = [
-        {
-          id: "doc-sample-regulations",
-          name: "Academic_Regulations_Sample.txt",
-          category: "Exam Rules",
+    const guSeedSpecs = [
+      {
+        file: "galgotias_university_overview.txt",
+        name: "Galgotias_University_Official_Overview.txt",
+        category: "University Info",
+      },
+      {
+        file: "galgotias_programs_fees_admission.txt",
+        name: "Galgotias_Programs_Fees_Admission_Guide.txt",
+        category: "Admissions",
+      },
+      {
+        file: "galgotias_academic_rules_examination.txt",
+        name: "Galgotias_Academic_Rules_Examination_Grading.txt",
+        category: "Exam Rules",
+      },
+      {
+        file: "galgotias_placements_campus_life.txt",
+        name: "Galgotias_Placements_Campus_Life.txt",
+        category: "Placements",
+      },
+    ];
+
+    const seededDocs = [];
+    for (const spec of guSeedSpecs) {
+      const docPath = path.resolve("server/gu-docs", spec.file);
+      try {
+        const raw = (await fs.readFile(docPath, "utf8")).trim();
+        const stat = await fs.stat(docPath);
+        const paragraphs = raw.split(/\n{2,}/);
+        const pages = [];
+        let current = "";
+        for (const p of paragraphs) {
+          if (current && current.length + p.length > 1800) {
+            pages.push({ num: pages.length + 1, text: current.trim() });
+            current = p;
+          } else {
+            current = current ? `${current}\n\n${p}` : p;
+          }
+        }
+        if (current.trim()) {
+          pages.push({ num: pages.length + 1, text: current.trim() });
+        }
+        seededDocs.push({
+          id: id("doc"),
+          name: spec.name,
+          category: spec.category,
           department: "All Departments",
           uploadDate: now(),
-          size: sampleStat.size,
+          size: stat.size,
           status: "indexed",
-          pageCount: 1,
+          pageCount: pages.length,
           uploadedBy: "user-admin",
-          filePath: sampleDocPath,
-          extractedText: sampleText,
-          pages: [{ num: 1, text: sampleText.trim() }],
-        },
-      ];
-    } catch {
-      // Sample document is optional
+          filePath: docPath,
+          extractedText: raw,
+          pages,
+        });
+      } catch {
+        // Optional seed file
+      }
     }
 
     const seed = {
@@ -1078,6 +1115,21 @@ app.get("/api/v1/analytics", admin, async (_req, res) => {
     lowConfidenceQuestions,
   });
 });
+
+const DIST_DIR = path.resolve("dist");
+const DIST_INDEX = path.join(DIST_DIR, "index.html");
+try {
+  await fs.access(DIST_INDEX);
+  app.use(express.static(DIST_DIR));
+  app.use((req, res, next) => {
+    if (req.method === "GET" && !req.path.startsWith("/api/")) {
+      return res.sendFile(DIST_INDEX);
+    }
+    next();
+  });
+} catch {
+  // dist/ not built yet (e.g. local API-only dev mode)
+}
 
 app.use((err, _req, res, _next) => {
   if (err instanceof multer.MulterError) {

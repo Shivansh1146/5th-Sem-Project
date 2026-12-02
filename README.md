@@ -357,6 +357,20 @@ You can run AcadIQ either connected to the Express backend or standalone in mock
 
 ---
 
-## 17. License
+## 17. Deployment (Render / Vercel)
+
+### Option A — One-Click Full-Stack Deploy on Render (Recommended)
+`server/index.js` automatically serves the built Vite frontend (`dist/`) and seeds the 4 official Galgotias University, Greater Noida documents on first boot.
+1. Push your repo to GitHub (`render.yaml` is included).
+2. On [Render](https://render.com), click **New + → Blueprint** (or **Web Service**) and connect `Shivansh1146/5th-Sem-Project`.
+3. Render reads `render.yaml` (`npm install && npm run build`, start `npm start`) and auto-generates `JWT_SECRET`.
+
+### Option B — Split Deploy (Vercel Frontend + Render Backend)
+- **Backend:** Deploy on Render using `npm install` / `npm start` with `JWT_SECRET` set.
+- **Frontend:** Deploy on Vercel (`vercel.json` is included for SPA routing) with `VITE_USE_MOCK=false` and `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api/v1`.
+
+---
+
+## 18. License
 
 Created for the 5th Semester University Capstone Project. Distributed under the **MIT License**.
