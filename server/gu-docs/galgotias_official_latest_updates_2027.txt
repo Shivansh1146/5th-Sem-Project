@@ -1,0 +1,68 @@
+GALGOTIAS UNIVERSITY, GREATER NOIDA - OFFICIAL LATEST UPDATES (VERIFIED SNAPSHOT)
+===============================================================================
+Data Scope: Official institution-published updates only
+Verification Date: 2026-12-03
+
+OFFICIAL SOURCES
+----------------
+1. Main Admissions Portal: https://admissions.galgotiasuniversity.edu.in
+2. Official Placements Page: https://www.galgotiasuniversity.edu.in/p/placements
+3. Main University Website: https://www.galgotiasuniversity.edu.in
+
+ADMISSIONS (OFFICIAL PORTAL SNAPSHOT)
+-------------------------------------
+- Admissions open cycle shown on portal: 2027.
+- Applicant action flow listed by portal:
+  1) Register
+  2) Login
+  3) Complete application
+  4) Upload required documents
+  5) Pay application fee
+- Application fee displayed on official admissions portal: INR 1,200.
+- Portal links students to:
+  - Admission Procedure page
+  - Course Fees page
+
+PLACEMENT HIGHLIGHTS (OFFICIAL PAGE SNAPSHOT)
+----------------------------------------------
+- Highest package shown: 60 LPA.
+- Average package shown: 5.4 LPA.
+- Organizations recruited shown: 1200+ (also shown as 1250+ in other highlights section).
+- Offers for 6 LPA+ shown: 750+.
+- Offers for 10 LPA+ shown: 60+.
+
+LATEST PLACEMENT HIGHLIGHTS - BATCH 2027 (AS SHOWN)
+----------------------------------------------------
+- Infosys: 508 students selected.
+- Cognizant: 347 students selected.
+- Capgemini: 130 students selected.
+- Ola Electric: 27 students selected.
+- Berger Paints: 25 students selected.
+- IDFC First Bank: 25 students selected.
+- EY: 24 students selected.
+
+LATEST PLACEMENT HIGHLIGHTS - BATCH 2026 (AS SHOWN)
+----------------------------------------------------
+- Infosys: 527 students selected.
+- Capgemini: 232 students selected.
+- Cognizant: 205 students selected.
+- LTIMindtree: 119 students selected.
+- Accenture: 108 students selected.
+- TCS: 61 students selected.
+- HCL: 55 students selected.
+- Coforge: 52 students selected.
+- City Union Bank Limited: 189 students selected.
+- ICICI Bank: 137 students selected.
+- Delhivery Limited: 58 students selected.
+- EY: 51 students selected.
+- Muthoot Group: 49 students selected.
+- Federal Bank: 45 students selected.
+- V2 Retail Limited: 44 students selected.
+- Axis Bank: 41 students selected.
+- HDFC Ergo: 38 students selected.
+
+IMPORTANT ACCURACY NOTE
+-----------------------
+- This file intentionally records only values explicitly visible on official Galgotias pages at verification time.
+- If website values change, this file must be refreshed and re-seeded.
+- For policy-level decisions, always confirm directly on current official pages.

@@ -244,8 +244,10 @@ On the **Login** page, you can either enter credentials manually, use the **Fill
 3. **Answer & Citation Generation (`POST /api/v1/chats/:chatId/query`):**
    - Synthesizes a formatted Markdown response highlighting the top matching sentences and supporting sources.
    - Attaches up to 3 `Citation` objects (`documentId`, `documentName`, `pageNumber`, `relevanceScore`, `snippet`, `matchedText`) and assigns `high` (`>= 65`), `medium` (`>= 35`), or `low` confidence.
-  - Fee-intent queries (e.g., MBA/MCA fees) use additional retrieval boosts for tuition-bearing evidence (`₹`, `tuition fee`, `per annum`) and prefer fee/admission documents over overview-only passages.
-  - Program-wise fee answers are formatted as structured bullets; if a program fee is not explicitly present in indexed text, the assistant now states that clearly instead of showing unrelated values.
+
+- Fee-intent queries (e.g., MBA/MCA fees) use additional retrieval boosts for tuition-bearing evidence (`₹`, `tuition fee`, `per annum`) and prefer fee/admission documents over overview-only passages.
+- Program-wise fee answers are formatted as structured bullets; if a program fee is not explicitly present in indexed text, the assistant now states that clearly instead of showing unrelated values.
+
 4. **Official Galgotias University, Greater Noida Knowledge Base (`server/gu-docs/`):**
    - Run `node server/seed-gu-docs.mjs` (after starting the backend at least once so `server/data/database.json` exists) to replace any sample documents with the 4 official Galgotias University, Greater Noida knowledge documents:
      - `Galgotias_University_Official_Overview.txt` (Overview, leadership, NAAC A+ 3.37 CGPA, NIRF/THE/QS rankings, 25 schools & departments, official portals)

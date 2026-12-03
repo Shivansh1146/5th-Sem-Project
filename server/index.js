@@ -61,6 +61,11 @@ async function loadDb() {
         category: "University Info",
       },
       {
+        file: "galgotias_official_latest_updates_2027.txt",
+        name: "Galgotias_Official_Latest_Updates_2027.txt",
+        category: "Official Updates",
+      },
+      {
         file: "galgotias_programs_fees_admission.txt",
         name: "Galgotias_Programs_Fees_Admission_Guide.txt",
         category: "Admissions",
@@ -560,6 +565,12 @@ function isFeeQuery(query) {
   );
 }
 
+function isLatestOfficialQuery(query) {
+  return /\b(latest|current|recent|official|update|admissions\s*open|placement\s*highlights?)\b/i.test(
+    query
+  );
+}
+
 function getAskedPrograms(query) {
   const asked = [];
   for (const [name, pattern] of Object.entries(PROGRAM_PATTERNS)) {
@@ -617,6 +628,7 @@ function searchDocuments(query, filters = {}) {
   const qTokens = Array.from(new Set(tokenize(query)));
   const feeQuery = isFeeQuery(query);
   const askedPrograms = getAskedPrograms(query);
+  const latestOfficialQuery = isLatestOfficialQuery(query);
   const qAll = qTokens.length
     ? qTokens
     : query
@@ -690,11 +702,57 @@ function searchDocuments(query, filters = {}) {
           score = Math.max(10, Math.min(99, score));
         }
 
+        if (latestOfficialQuery) {
+          const docName = `${doc.name} ${doc.category}`.toLowerCase();
+          if (/latest|official updates/.test(docName)) score += 20;
+          if (/overview/.test(docName)) score -= 8;
+          score = Math.max(10, Math.min(99, score));
+        }
+
         matches.push({
           doc,
           pageNumber: page.num || 1,
           chunk: plain,
           score,
+          matchedText: findMatchedPhrase(plain, qAll) || query,
+        });
+      }
+    }
+  }
+
+  if (latestOfficialQuery) {
+    const latestDoc = selected.find((d) =>
+      /official_latest_updates|latest_updates/i.test(d.name)
+    );
+    if (latestDoc) {
+      const latestPages =
+        Array.isArray(latestDoc.pages) && latestDoc.pages.length
+          ? latestDoc.pages
+          : [{ num: 1, text: latestDoc.extractedText || "" }];
+      const q = query.toLowerCase();
+      let targetPage = latestPages[0];
+
+      if (/admission|apply|application/.test(q)) {
+        const found = latestPages.find((p) =>
+          /admissions|application fee|register|upload/i.test(p.text)
+        );
+        if (found) targetPage = found;
+      } else if (/placement|package|recruit/.test(q)) {
+        const found = latestPages.find((p) =>
+          /highest package|average package|batch 2026|batch 2027|selected/i.test(
+            p.text
+          )
+        );
+        if (found) targetPage = found;
+      }
+
+      const plain = (targetPage.text || "").replace(/\s+/g, " ").trim();
+      if (plain) {
+        matches.push({
+          doc: latestDoc,
+          pageNumber: targetPage.num || 1,
+          chunk: plain,
+          score: 99,
           matchedText: findMatchedPhrase(plain, qAll) || query,
         });
       }
@@ -785,6 +843,65 @@ function formatRagAnswer(query, matches) {
       "> Click any source chip below to inspect the full highlighted passage in the Source Document panel."
     );
 
+    return lines.join("\n");
+  }
+
+  if (isLatestOfficialQuery(query)) {
+    const preferred =
+      matches.find((m) =>
+        /latest_updates|official_latest_updates/i.test(m.doc.name)
+      ) || matches[0];
+    const text = preferred?.chunk || "";
+    const q = query.toLowerCase();
+    const lines = ["### Official Latest Update", ""];
+
+    if (/admission|apply|application/.test(q)) {
+      const picks = text
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) =>
+          /admission|application fee|register|upload|required documents|2027/i.test(
+            s
+          )
+        )
+        .slice(0, 5);
+      if (picks.length) {
+        lines.push("Based on official Galgotias sources:", "");
+        for (const p of picks) lines.push(`- ${p}`);
+      } else {
+        lines.push(text.slice(0, 700));
+      }
+    } else if (/placement|package|recruit/.test(q)) {
+      const picks = text
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) =>
+          /highest package|average package|selected|batch 2026|batch 2027|lpa/i.test(
+            s
+          )
+        )
+        .slice(0, 6);
+      if (picks.length) {
+        lines.push("Based on official Galgotias sources:", "");
+        for (const p of picks) lines.push(`- ${p}`);
+      } else {
+        lines.push(text.slice(0, 700));
+      }
+    } else {
+      lines.push(text.slice(0, 700));
+    }
+
+    lines.push("", "### Supporting Sources");
+    for (const m of matches) {
+      lines.push(
+        `- **${m.doc.name}** (p. ${m.pageNumber}) — relevance ${m.score}%`
+      );
+    }
+
+    lines.push(
+      "",
+      "> Only official Galgotias University indexed sources are used for this answer."
+    );
     return lines.join("\n");
   }
 
