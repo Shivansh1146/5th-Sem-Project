@@ -239,7 +239,8 @@ app.post("/api/v1/auth/signup", async (req, res) => {
     name,
     email: email.toLowerCase(),
     role,
-    department: department || (role === "admin" ? "Administration" : "Computer Science"),
+    department:
+      department || (role === "admin" ? "Administration" : "Computer Science"),
     semester,
     notificationsEnabled: true,
     createdAt: now(),
@@ -256,7 +257,9 @@ app.post("/api/v1/auth/login", async (req, res) => {
     return error(res, 400, parsed.error.issues[0].message, "VALIDATION_ERROR");
   }
   const { email, password, role } = parsed.data;
-  const user = db.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  const user = db.users.find(
+    (u) => u.email.toLowerCase() === email.toLowerCase()
+  );
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     return error(res, 401, "Invalid email or password", "INVALID_CREDENTIALS");
   }
@@ -322,7 +325,8 @@ app.patch("/api/v1/auth/profile", async (req, res) => {
     req.user.email = normalizedEmail;
   }
   if (updates.name !== undefined) req.user.name = updates.name;
-  if (updates.department !== undefined) req.user.department = updates.department;
+  if (updates.department !== undefined)
+    req.user.department = updates.department;
   if (updates.semester !== undefined) req.user.semester = updates.semester;
   if (updates.notificationsEnabled !== undefined) {
     req.user.notificationsEnabled = updates.notificationsEnabled;
@@ -419,11 +423,53 @@ app.delete("/api/v1/chats/:chatId", async (req, res) => {
 // ─── Document Extraction & RAG Search ─────────────────────────────────────────
 
 const STOPWORDS = new Set([
-  "the", "is", "at", "which", "on", "for", "and", "are", "was", "were",
-  "what", "when", "where", "who", "how", "why", "can", "does", "did", "will",
-  "with", "from", "that", "this", "have", "has", "had", "into", "about",
-  "per", "any", "all", "not", "but", "you", "your", "our", "their", "them",
-  "there", "here", "should", "must", "may", "might", "could", "would",
+  "the",
+  "is",
+  "at",
+  "which",
+  "on",
+  "for",
+  "and",
+  "are",
+  "was",
+  "were",
+  "what",
+  "when",
+  "where",
+  "who",
+  "how",
+  "why",
+  "can",
+  "does",
+  "did",
+  "will",
+  "with",
+  "from",
+  "that",
+  "this",
+  "have",
+  "has",
+  "had",
+  "into",
+  "about",
+  "per",
+  "any",
+  "all",
+  "not",
+  "but",
+  "you",
+  "your",
+  "our",
+  "their",
+  "them",
+  "there",
+  "here",
+  "should",
+  "must",
+  "may",
+  "might",
+  "could",
+  "would",
 ]);
 
 async function extractDocumentContent(filePath, originalName) {
@@ -441,7 +487,8 @@ async function extractDocumentContent(filePath, originalName) {
       const pages = (textResult.pages || [])
         .map((p) => ({ num: p.num, text: (p.text || "").trim() }))
         .filter((p) => p.text.length > 0);
-      const extractedText = textResult.text || pages.map((p) => p.text).join("\n\n");
+      const extractedText =
+        textResult.text || pages.map((p) => p.text).join("\n\n");
       const pageCount = textResult.total || pages.length || 1;
       return {
         extractedText,
@@ -499,6 +546,53 @@ function tokenize(text) {
     .filter((w) => w.length > 1 && !STOPWORDS.has(w));
 }
 
+const PROGRAM_PATTERNS = {
+  mba: /\bMBA\b/i,
+  mca: /\bMCA\b/i,
+  bba: /\bBBA\b/i,
+  bca: /\bBCA\b/i,
+  btech: /\bB\.?\s*TECH\b|\bBTECH\b/i,
+};
+
+function isFeeQuery(query) {
+  return /\b(fee|fees|tuition|cost|charges|hostel|mess|scholarship|waiver|per annum|per year)\b/i.test(
+    query
+  );
+}
+
+function getAskedPrograms(query) {
+  const asked = [];
+  for (const [name, pattern] of Object.entries(PROGRAM_PATTERNS)) {
+    if (pattern.test(query)) asked.push(name);
+  }
+  return asked;
+}
+
+function extractFeeLinesForProgram(text, programName) {
+  const pattern = PROGRAM_PATTERNS[programName];
+  if (!pattern) return [];
+
+  const headingRegex = new RegExp(
+    `\\n\\d+\\.\\s+[^\\n]*${pattern.source}[^\\n]*\\n([\\s\\S]*?)(?=\\n\\d+\\.\\s|\\n[A-Z][A-Z\\s]{5,}\\n|$)`,
+    "i"
+  );
+
+  const match = text.match(headingRegex);
+  if (!match) return [];
+  const block = `${match[0]}\n${match[1]}`;
+
+  return block
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter(
+      (l) =>
+        /₹|fee|fees|tuition|per annum|per year|examination/i.test(l) &&
+        !/^source:/i.test(l)
+    )
+    .slice(0, 4);
+}
+
 function findMatchedPhrase(chunk, queryTokens) {
   const sentences = chunk.split(/(?<=[.!?])\s+/);
   let bestSentence = sentences[0] || chunk;
@@ -521,6 +615,8 @@ function findMatchedPhrase(chunk, queryTokens) {
 
 function searchDocuments(query, filters = {}) {
   const qTokens = Array.from(new Set(tokenize(query)));
+  const feeQuery = isFeeQuery(query);
+  const askedPrograms = getAskedPrograms(query);
   const qAll = qTokens.length
     ? qTokens
     : query
@@ -574,7 +670,25 @@ function searchDocuments(query, filters = {}) {
         const queryPhraseBoost = lowerPlain.includes(query.toLowerCase().trim())
           ? 20
           : 0;
-        const score = Math.min(99, Math.max(15, Math.round(baseRatio * 85 + queryPhraseBoost)));
+        let score = Math.min(
+          99,
+          Math.max(15, Math.round(baseRatio * 85 + queryPhraseBoost))
+        );
+
+        if (feeQuery) {
+          const docName = `${doc.name} ${doc.category}`.toLowerCase();
+          if (/fee|admission|program/.test(docName)) score += 16;
+          if (/overview/.test(docName)) score -= 12;
+          if (/₹|tuition fee|examination fee|per annum|per year/i.test(plain))
+            score += 20;
+          if (askedPrograms.length > 0) {
+            const programHits = askedPrograms.filter((p) =>
+              PROGRAM_PATTERNS[p].test(plain)
+            ).length;
+            score += programHits * 10;
+          }
+          score = Math.max(10, Math.min(99, score));
+        }
 
         matches.push({
           doc,
@@ -611,6 +725,67 @@ function formatRagAnswer(query, matches) {
       "- Rephrase with specific keywords (e.g. *attendance*, *fees*, *hostel*, *exam*).\n" +
       "- If the relevant policy hasn't been uploaded yet, ask an administrator to upload and index it."
     );
+  }
+
+  if (isFeeQuery(query)) {
+    const askedPrograms = getAskedPrograms(query);
+    const docsByPriority = [];
+    for (const m of matches) {
+      if (!docsByPriority.some((d) => d.id === m.doc.id))
+        docsByPriority.push(m.doc);
+    }
+
+    const lines = ["### Fee Information", ""];
+    if (askedPrograms.length === 0) {
+      lines.push(
+        "I found fee-related information in the indexed admission documents. Please check the source chips below for exact program-wise values."
+      );
+    } else {
+      for (const program of askedPrograms) {
+        const label = program.toUpperCase();
+        let feeLines = [];
+        let sourceDoc = null;
+
+        for (const doc of docsByPriority) {
+          const extracted =
+            typeof doc.extractedText === "string" ? doc.extractedText : "";
+          if (!extracted) continue;
+          const found = extractFeeLinesForProgram(extracted, program);
+          if (found.length > 0) {
+            feeLines = found;
+            sourceDoc = doc.name;
+            break;
+          }
+        }
+
+        if (feeLines.length > 0) {
+          lines.push(`- **${label}:**`);
+          for (const l of feeLines) lines.push(`  - ${l}`);
+          if (sourceDoc) lines.push(`  - Source: ${sourceDoc}`);
+        } else {
+          lines.push(
+            `- **${label}:** I could not find a clear fee line for this program in the currently indexed documents.`
+          );
+        }
+        lines.push("");
+      }
+    }
+
+    if (matches.length > 0) {
+      lines.push("### Supporting Sources");
+      for (const m of matches) {
+        lines.push(
+          `- **${m.doc.name}** (p. ${m.pageNumber}) — relevance ${m.score}%`
+        );
+      }
+    }
+
+    lines.push(
+      "",
+      "> Click any source chip below to inspect the full highlighted passage in the Source Document panel."
+    );
+
+    return lines.join("\n");
   }
 
   const top = matches[0];
@@ -745,7 +920,8 @@ app.post("/api/v1/chats/:chatId/query", async (req, res) => {
     chatId: c.id,
     userId: req.user.id,
     question: parsed.data.query,
-    category: parsed.data.filters?.category || matches[0]?.doc.category || "General",
+    category:
+      parsed.data.filters?.category || matches[0]?.doc.category || "General",
     confidence,
     responseTime: Date.now() - start,
     createdAt: timestamp,
@@ -812,7 +988,8 @@ app.get("/api/v1/documents/:id/download", async (req, res) => {
   if (req.user.role !== "admin" && doc.status !== "indexed") {
     return error(res, 403, "Document is not accessible", "FORBIDDEN");
   }
-  if (!doc.filePath) return error(res, 404, "File not found on disk", "NOT_FOUND");
+  if (!doc.filePath)
+    return error(res, 404, "File not found on disk", "NOT_FOUND");
   try {
     await fs.access(doc.filePath);
     res.download(path.resolve(doc.filePath), doc.name, { dotfiles: "allow" });
@@ -827,7 +1004,9 @@ app.use("/api/v1/documents", admin);
 
 app.get("/api/v1/documents", async (req, res) => {
   let docs = [...db.documents];
-  const search = String(req.query.search || "").trim().toLowerCase();
+  const search = String(req.query.search || "")
+    .trim()
+    .toLowerCase();
   if (search) {
     docs = docs.filter(
       (d) =>
@@ -1120,9 +1299,18 @@ const DIST_DIR = path.resolve("dist");
 const DIST_INDEX = path.join(DIST_DIR, "index.html");
 try {
   await fs.access(DIST_INDEX);
-  app.use(express.static(DIST_DIR));
+  app.use(
+    express.static(DIST_DIR, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        }
+      },
+    })
+  );
   app.use((req, res, next) => {
     if (req.method === "GET" && !req.path.startsWith("/api/")) {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
       return res.sendFile(DIST_INDEX);
     }
     next();

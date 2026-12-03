@@ -9,8 +9,10 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
 
-> **Complete Full-Stack Application (Frontend + Express RAG Backend) — Live at [acadiq-galgotias.onrender.com](https://acadiq-galgotias.onrender.com)**  
+> **Complete Full-Stack Application (Frontend + Express RAG Backend) — Live at [acadiq-galgotias.onrender.com](https://acadiq-galgotias.onrender.com)**
 > A **Galgotias University, Greater Noida** academic knowledge assistant built with **React 19**, **TypeScript**, **Tailwind CSS v4**, and an **Express 5** REST API backend with **JWT authentication**, **PDF / DOCX / TXT parsing**, **page-aware retrieval & citation highlighting**, **role-based access control (RBAC)**, and an **admin analytics & document management portal**.
+
+> **Production Auth Status (Updated: Dec 2026):** Login and signup are verified working on **https://acadiq-galgotias.onrender.com**. If you see `Failed to fetch`, it is usually a frontend-to-backend URL mismatch (not invalid credentials).
 
 ---
 
@@ -49,6 +51,7 @@ Universities publish academic rules, syllabi, exam circulars, fee deadlines, hos
 ## 2. Complete Feature Matrix
 
 ### Student & Shared Capabilities
+
 - **Authentication & Account Management**
   - JWT-based Sign In, Sign Up, Forgot/Reset Password, and persistent session verification (`/api/v1/auth/me`).
   - Profile management (name, email, department) and email notification toggle persisted on the backend.
@@ -65,6 +68,7 @@ Universities publish academic rules, syllabi, exam circulars, fee deadlines, hos
   - **Light**, **Dark**, and **System** themes isolated independently per Student and Admin session.
 
 ### Admin Capabilities
+
 - **Document Management Center** (`/admin/documents` or `/documents`)
   - Drag-and-drop multi-file uploader (`PDF`, `DOCX`, `TXT` up to 50 MB) with progress bar, Category, Department, and optional Semester tagging.
   - Server-side text extraction (`pdf-parse` v2 for PDFs with page count & per-page text, `mammoth` for DOCX, UTF-8 reader for TXT).
@@ -101,6 +105,7 @@ graph TD
 ## 4. Tech Stack
 
 ### Frontend
+
 - **Framework:** React 19, TypeScript 6, Vite 8
 - **Routing:** React Router v7
 - **State & Data Fetching:** Zustand v5 (with `persist`), TanStack Query v5
@@ -109,6 +114,7 @@ graph TD
 - **Charts, Markdown & Uploads:** Recharts, `react-markdown`, `remark-gfm`, `react-dropzone`
 
 ### Backend
+
 - **Server:** Node.js (v24+ / v18+), Express 5, CORS
 - **Auth & Security:** `jsonwebtoken` (7-day JWTs), `bcryptjs` password hashing, `zod` request validation
 - **File Upload & Parsing:** `multer` (50 MB limit), `pdf-parse` v2 (`PDFParse`), `mammoth` (DOCX)
@@ -119,6 +125,7 @@ graph TD
 ## 5. Prerequisites & Installation
 
 ### Prerequisites
+
 - **Node.js** `v20.12+` or `v24+` (uses native `process.loadEnvFile` if `.env` is present; Node `v24.18.0` tested)
 - **npm** (comes with Node.js)
 
@@ -158,6 +165,18 @@ UPLOAD_DIR=server/uploads
 
 > **Note:** On production deployments, always set `JWT_SECRET` to a strong random string.
 
+### Production (Render/Vercel) Recommended Values
+
+```env
+VITE_USE_MOCK=false
+
+# If frontend and backend are deployed on different services/domains:
+VITE_API_BASE_URL=https://acadiq-galgotias.onrender.com/api/v1
+
+# If using a single full-stack Render service that serves both SPA and API:
+# VITE_API_BASE_URL can be omitted and the app will use /api/v1 automatically.
+```
+
 ---
 
 ## 7. Running Frontend & Backend
@@ -165,11 +184,13 @@ UPLOAD_DIR=server/uploads
 Open **two terminals** in the project root:
 
 **Terminal 1 — Start the Backend API Server (`http://localhost:8000/api/v1`):**
+
 ```bash
 npm run server
 ```
 
 **Terminal 2 — Start the Frontend Vite Dev Server (`http://localhost:5173`):**
+
 ```bash
 npm run dev
 ```
@@ -178,15 +199,15 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 ### Additional Scripts
 
-| Script | Command | Description |
-|---|---|---|
-| `npm run server` | `node server/index.js` | Starts the Express backend on `PORT` (default `8000`) |
-| `npm run start` | `node server/index.js` | Production start script for the backend |
-| `node server/seed-gu-docs.mjs` | — | Seeds the RAG database exclusively with official Galgotias University, Greater Noida documents |
-| `npm run dev` | `vite` | Starts the Vite frontend development server |
-| `npm run build` | `vite build` | Builds the production frontend bundle into `dist/` |
-| `npm run preview` | `vite preview` | Previews the built `dist/` frontend locally |
-| `npx tsc --noEmit` | — | Runs strict TypeScript type checking |
+| Script                         | Command                | Description                                                                                    |
+| ------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run server`               | `node server/index.js` | Starts the Express backend on `PORT` (default `8000`)                                          |
+| `npm run start`                | `node server/index.js` | Production start script for the backend                                                        |
+| `node server/seed-gu-docs.mjs` | —                      | Seeds the RAG database exclusively with official Galgotias University, Greater Noida documents |
+| `npm run dev`                  | `vite`                 | Starts the Vite frontend development server                                                    |
+| `npm run build`                | `vite build`           | Builds the production frontend bundle into `dist/`                                             |
+| `npm run preview`              | `vite preview`         | Previews the built `dist/` frontend locally                                                    |
+| `npx tsc --noEmit`             | —                      | Runs strict TypeScript type checking                                                           |
 
 ---
 
@@ -194,10 +215,10 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 When `server/data/database.json` does not exist yet, the backend automatically seeds two accounts and the 4 official **Galgotias University, Greater Noida** documents from `server/gu-docs/`:
 
-| Role | Email | Password | Capabilities |
-|---|---|---|---|
-| **Student** | `student@acadiq.edu` | `password123` | Chat, filters, citations, document viewer/download, feedback, settings |
-| **Admin** | `admin@acadiq.edu` | `password123` | All Student features + Document Upload/Re-index/Delete & Analytics Dashboard |
+| Role        | Email                | Password      | Capabilities                                                                 |
+| ----------- | -------------------- | ------------- | ---------------------------------------------------------------------------- |
+| **Student** | `student@acadiq.edu` | `password123` | Chat, filters, citations, document viewer/download, feedback, settings       |
+| **Admin**   | `admin@acadiq.edu`   | `password123` | All Student features + Document Upload/Re-index/Delete & Analytics Dashboard |
 
 On the **Login** page, you can either enter credentials manually, use the **Fill Student Demo** / **Fill Admin Demo** quick-fill buttons, register a new account via **Sign Up**, or reset a password via **Forgot password?**.
 
@@ -237,37 +258,40 @@ On the **Login** page, you can either enter credentials manually, use the **Fill
 Base URL: `http://localhost:8000/api/v1`
 
 ### Health & Authentication
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/health` | Public | API health check |
-| `POST` | `/auth/signup` | Public | Register a new `student` or `admin` account |
-| `POST` | `/auth/login` | Public | Sign in and receive `{ user, token }` |
-| `POST` | `/auth/reset-password` | Public | Reset account password by email |
-| `GET` | `/auth/me` | Bearer | Validate token and fetch current user |
-| `PATCH` | `/auth/profile` | Bearer | Update `name`, `email`, `department`, `semester`, `notificationsEnabled` |
+
+| Method  | Endpoint               | Auth   | Description                                                              |
+| ------- | ---------------------- | ------ | ------------------------------------------------------------------------ |
+| `GET`   | `/health`              | Public | API health check                                                         |
+| `POST`  | `/auth/signup`         | Public | Register a new `student` or `admin` account                              |
+| `POST`  | `/auth/login`          | Public | Sign in and receive `{ user, token }`                                    |
+| `POST`  | `/auth/reset-password` | Public | Reset account password by email                                          |
+| `GET`   | `/auth/me`             | Bearer | Validate token and fetch current user                                    |
+| `PATCH` | `/auth/profile`        | Bearer | Update `name`, `email`, `department`, `semester`, `notificationsEnabled` |
 
 ### Chats & Queries
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/chats` | Bearer | List current user's chat summaries |
-| `POST` | `/chats` | Bearer | Create a new chat |
-| `DELETE` | `/chats` | Bearer | Delete all chats & messages for current user |
-| `GET` | `/chats/:chatId` | Bearer | Get full chat with sorted messages & citations |
-| `PATCH` | `/chats/:chatId` | Bearer | Rename chat title |
-| `DELETE` | `/chats/:chatId` | Bearer | Delete a specific chat (`204 No Content`) |
-| `POST` | `/chats/:chatId/query` | Bearer | Send query (`{ query, filters, regenerate }`) and get cited answer |
-| `POST` | `/feedback` | Bearer | Submit `up` or `down` rating for an assistant message |
+
+| Method   | Endpoint               | Auth   | Description                                                        |
+| -------- | ---------------------- | ------ | ------------------------------------------------------------------ |
+| `GET`    | `/chats`               | Bearer | List current user's chat summaries                                 |
+| `POST`   | `/chats`               | Bearer | Create a new chat                                                  |
+| `DELETE` | `/chats`               | Bearer | Delete all chats & messages for current user                       |
+| `GET`    | `/chats/:chatId`       | Bearer | Get full chat with sorted messages & citations                     |
+| `PATCH`  | `/chats/:chatId`       | Bearer | Rename chat title                                                  |
+| `DELETE` | `/chats/:chatId`       | Bearer | Delete a specific chat (`204 No Content`)                          |
+| `POST`   | `/chats/:chatId/query` | Bearer | Send query (`{ query, filters, regenerate }`) and get cited answer |
+| `POST`   | `/feedback`            | Bearer | Submit `up` or `down` rating for an assistant message              |
 
 ### Documents & Analytics
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/documents/:id/content` | Bearer | Fetch extracted text & pages (indexed docs for students, all for admins) |
-| `GET` | `/documents/:id/download` | Bearer | Download original uploaded file |
-| `GET` | `/documents` | Admin | Paginated, filtered, sortable document list |
-| `POST` | `/documents/upload` | Admin | Multipart upload (`file`, `category`, `department`, `semester?`) |
-| `POST` | `/documents/:id/reindex` | Admin | Re-extract and re-index a document |
-| `DELETE` | `/documents/:id` | Admin | Delete document from disk and database (`204 No Content`) |
-| `GET` | `/analytics` | Admin | KPIs, time series, categories, feedback split, top & low-confidence questions |
+
+| Method   | Endpoint                  | Auth   | Description                                                                   |
+| -------- | ------------------------- | ------ | ----------------------------------------------------------------------------- |
+| `GET`    | `/documents/:id/content`  | Bearer | Fetch extracted text & pages (indexed docs for students, all for admins)      |
+| `GET`    | `/documents/:id/download` | Bearer | Download original uploaded file                                               |
+| `GET`    | `/documents`              | Admin  | Paginated, filtered, sortable document list                                   |
+| `POST`   | `/documents/upload`       | Admin  | Multipart upload (`file`, `category`, `department`, `semester?`)              |
+| `POST`   | `/documents/:id/reindex`  | Admin  | Re-extract and re-index a document                                            |
+| `DELETE` | `/documents/:id`          | Admin  | Delete document from disk and database (`204 No Content`)                     |
+| `GET`    | `/analytics`              | Admin  | KPIs, time series, categories, feedback split, top & low-confidence questions |
 
 ---
 
@@ -275,14 +299,14 @@ Base URL: `http://localhost:8000/api/v1`
 
 AcadIQ uses a high-contrast ChatGPT-inspired monochromatic palette defined via CSS custom properties in `src/index.css`:
 
-| Token / Element | Light Mode | Dark Mode |
-|---|---|---|
-| **App Canvas (`--bg-app`)** | `#ffffff` | `#212121` |
-| **Sidebar / Surface (`--bg-surface`)** | `#f9f9f9` | `#171717` |
-| **User Message Bubble** | `#f4f4f4` | `#2f2f2f` |
-| **Primary Action Button** | `#0d0d0d` (white text) | `#ffffff` (dark text) |
-| **Borders (`--border-color`)** | `#e5e5e5` | `#303030` |
-| **Primary Text (`--text-primary`)** | `#0d0d0d` | `#ececec` |
+| Token / Element                        | Light Mode             | Dark Mode             |
+| -------------------------------------- | ---------------------- | --------------------- |
+| **App Canvas (`--bg-app`)**            | `#ffffff`              | `#212121`             |
+| **Sidebar / Surface (`--bg-surface`)** | `#f9f9f9`              | `#171717`             |
+| **User Message Bubble**                | `#f4f4f4`              | `#2f2f2f`             |
+| **Primary Action Button**              | `#0d0d0d` (white text) | `#ffffff` (dark text) |
+| **Borders (`--border-color`)**         | `#e5e5e5`              | `#303030`             |
+| **Primary Text (`--text-primary`)**    | `#0d0d0d`              | `#ececec`             |
 
 ---
 
@@ -352,6 +376,13 @@ You can run AcadIQ either connected to the Express backend or standalone in mock
 ## 16. Troubleshooting
 
 - **`401 Unauthorized` or login fails on startup:** Ensure `npm run server` is running on port `8000` and `.env` has `VITE_USE_MOCK=false` and `VITE_API_BASE_URL=http://localhost:8000/api/v1`.
+- **`Failed to fetch` on Login/Signup (most common in production):**
+  - Verify backend is reachable: `GET https://acadiq-galgotias.onrender.com/api/v1/health` should return `200`.
+  - Ensure frontend env uses `VITE_USE_MOCK=false` and `VITE_API_BASE_URL=https://acadiq-galgotias.onrender.com/api/v1`.
+  - If your frontend runs on HTTPS, do not use an `http://` API URL.
+  - Rebuild/redeploy frontend after changing env vars.
+- **`Email already registered` during Sign Up:** Account already exists. Use **Sign In** or **Forgot password** instead of creating the same account again.
+- **`This account is registered as student/admin` at login:** Select the same role used at signup.
 - **Documents page shows "Admin Access Required":** Sign in with an admin account (`admin@acadiq.edu` / `password123`) or use **Switch to Admin Portal** in the sidebar/settings.
 - **No citations found when asking a question:** Check if your uploaded document is in `indexed` status under **Documents**, or clear active Category / Department / Semester filters in the chat input bar.
 - **Port `8000` or `5173` already in use:** Change `PORT` in `.env` (and update `VITE_API_BASE_URL` accordingly), then restart both servers.
@@ -361,14 +392,22 @@ You can run AcadIQ either connected to the Express backend or standalone in mock
 ## 17. Deployment (Render / Vercel)
 
 ### Option A — One-Click Full-Stack Deploy on Render (Recommended)
+
 `server/index.js` automatically serves the built Vite frontend (`dist/`) and seeds the 4 official Galgotias University, Greater Noida documents on first boot.
+
 1. Push your repo to GitHub (`render.yaml` is included).
 2. On [Render](https://render.com), click **New + → Blueprint** (or **Web Service**) and connect `Shivansh1146/5th-Sem-Project`.
 3. Render reads `render.yaml` (`npm install && npm run build`, start `npm start`) and auto-generates `JWT_SECRET`.
 
 ### Option B — Split Deploy (Vercel Frontend + Render Backend)
+
 - **Backend:** Deploy on Render using `npm install` / `npm start` with `JWT_SECRET` set.
-- **Frontend:** Deploy on Vercel (`vercel.json` is included for SPA routing) with `VITE_USE_MOCK=false` and `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api/v1`.
+- **Frontend:** Deploy on Vercel (`vercel.json` is included for SPA routing) with `VITE_USE_MOCK=false` and `VITE_API_BASE_URL=https://acadiq-galgotias.onrender.com/api/v1`.
+
+### Deployed URL Notes
+
+- Verified working full-stack URL: **https://acadiq-galgotias.onrender.com**
+- If you use another frontend domain, point it to the same backend URL above and redeploy after env updates.
 
 ---
 
