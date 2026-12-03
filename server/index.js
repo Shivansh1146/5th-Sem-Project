@@ -907,22 +907,31 @@ function formatRagAnswer(query, matches) {
 
   const top = matches[0];
   const qTokens = tokenize(query);
-  const sentences = top.chunk
-    .split(/(?<=[.!?])\s+/)
+  // Split on sentence boundaries OR newlines so structured bullet/fee lines are preserved
+  const segments = top.chunk
+    .split(/(?<=[.!?])\s+|\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const scoredSentences = sentences.map((s, idx) => {
+  const scoredSegments = segments.map((s, idx) => {
     const lower = s.toLowerCase();
     const hits = qTokens.filter((t) => lower.includes(t)).length;
     return { s, hits, idx };
   });
-  const keyPoints = scoredSentences
-    .filter((x) => x.hits > 0)
-    .sort((a, b) => b.hits - a.hits || a.idx - b.idx)
-    .slice(0, 3)
-    .sort((a, b) => a.idx - b.idx)
-    .map((x) => x.s);
+
+  // Include matching segments plus their immediate following lines (e.g. fee/bullet details under a heading)
+  const pickedIndices = new Set();
+  for (const item of scoredSegments) {
+    if (item.hits > 0) {
+      pickedIndices.add(item.idx);
+      if (item.idx + 1 < segments.length) pickedIndices.add(item.idx + 1);
+      if (item.idx + 2 < segments.length) pickedIndices.add(item.idx + 2);
+    }
+  }
+  const keyPoints = [...pickedIndices]
+    .sort((a, b) => a - b)
+    .slice(0, 8)
+    .map((idx) => segments[idx]);
 
   const lines = [
     `### Answer from **${top.doc.name}** (Page ${top.pageNumber})`,
