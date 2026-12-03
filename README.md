@@ -244,6 +244,8 @@ On the **Login** page, you can either enter credentials manually, use the **Fill
 3. **Answer & Citation Generation (`POST /api/v1/chats/:chatId/query`):**
    - Synthesizes a formatted Markdown response highlighting the top matching sentences and supporting sources.
    - Attaches up to 3 `Citation` objects (`documentId`, `documentName`, `pageNumber`, `relevanceScore`, `snippet`, `matchedText`) and assigns `high` (`>= 65`), `medium` (`>= 35`), or `low` confidence.
+  - Fee-intent queries (e.g., MBA/MCA fees) use additional retrieval boosts for tuition-bearing evidence (`₹`, `tuition fee`, `per annum`) and prefer fee/admission documents over overview-only passages.
+  - Program-wise fee answers are formatted as structured bullets; if a program fee is not explicitly present in indexed text, the assistant now states that clearly instead of showing unrelated values.
 4. **Official Galgotias University, Greater Noida Knowledge Base (`server/gu-docs/`):**
    - Run `node server/seed-gu-docs.mjs` (after starting the backend at least once so `server/data/database.json` exists) to replace any sample documents with the 4 official Galgotias University, Greater Noida knowledge documents:
      - `Galgotias_University_Official_Overview.txt` (Overview, leadership, NAAC A+ 3.37 CGPA, NIRF/THE/QS rankings, 25 schools & departments, official portals)
@@ -381,6 +383,10 @@ You can run AcadIQ either connected to the Express backend or standalone in mock
   - Ensure frontend env uses `VITE_USE_MOCK=false` and `VITE_API_BASE_URL=https://acadiq-galgotias.onrender.com/api/v1`.
   - If your frontend runs on HTTPS, do not use an `http://` API URL.
   - Rebuild/redeploy frontend after changing env vars.
+- **Fee answers look generic or mention wrong section:**
+  - Ensure `Galgotias_Programs_Fees_Admission_Guide.txt` is indexed (Admin → Documents).
+  - Clear restrictive filters in chat input (Category/Department/Semester) and ask again.
+  - If a specific program fee is absent in source text, the assistant will explicitly mark it as unavailable instead of guessing.
 - **`Email already registered` during Sign Up:** Account already exists. Use **Sign In** or **Forgot password** instead of creating the same account again.
 - **`This account is registered as student/admin` at login:** Select the same role used at signup.
 - **Documents page shows "Admin Access Required":** Sign in with an admin account (`admin@acadiq.edu` / `password123`) or use **Switch to Admin Portal** in the sidebar/settings.
