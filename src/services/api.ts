@@ -23,9 +23,13 @@ import { sleep, generateId } from '../lib/utils';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 export const IS_MOCK_MODE = USE_MOCK;
+const envApiBase = import.meta.env.VITE_API_BASE_URL;
 const API_BASE =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? '/api/v1' : 'http://localhost:8000/api/v1');
+  envApiBase && !(import.meta.env.PROD && envApiBase.includes('localhost'))
+    ? envApiBase
+    : import.meta.env.PROD
+      ? '/api/v1'
+      : 'http://localhost:8000/api/v1';
 
 // ─── Real HTTP helper (used when USE_MOCK = false) ────────────────────────────
 
