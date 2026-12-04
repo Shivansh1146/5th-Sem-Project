@@ -80,6 +80,16 @@ async function loadDb() {
         name: "Galgotias_Placements_Campus_Life.txt",
         category: "Placements",
       },
+      {
+        file: "galgotias_postgrad_law_pharmacy_fees.txt",
+        name: "Galgotias_Postgrad_Law_Pharmacy_Fees.txt",
+        category: "Fee Policy",
+      },
+      {
+        file: "galgotias_library_transport_hostel_antiragging.txt",
+        name: "Galgotias_Library_Transport_Hostel_AntiRagging.txt",
+        category: "Campus Services",
+      },
     ];
 
     const seededDocs = [];

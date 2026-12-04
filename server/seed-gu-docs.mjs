@@ -174,6 +174,20 @@ const guDocs = [
     department: "All Departments",
     semester: null,
   },
+  {
+    file: "galgotias_postgrad_law_pharmacy_fees.txt",
+    name: "Galgotias_Postgrad_Law_Pharmacy_Fees.txt",
+    category: "Fee Policy",
+    department: "All Departments",
+    semester: null,
+  },
+  {
+    file: "galgotias_library_transport_hostel_antiragging.txt",
+    name: "Galgotias_Library_Transport_Hostel_AntiRagging.txt",
+    category: "Campus Services",
+    department: "All Departments",
+    semester: null,
+  },
 ];
 
 // Keep ONLY Galgotias University Greater Noida official documents (replace all existing docs)
