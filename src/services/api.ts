@@ -467,3 +467,9 @@ export async function submitFeedback(
     body: JSON.stringify({ messageId, value }),
   });
 }
+
+export async function getSuggestions(): Promise<string[]> {
+  if (USE_MOCK) return [];
+  const res = await http<{ suggestions: string[] }>("/suggestions");
+  return res.suggestions || [];
+}

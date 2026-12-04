@@ -353,6 +353,43 @@ app.patch("/api/v1/auth/profile", async (req, res) => {
 
 // ─── Chats ────────────────────────────────────────────────────────────────────
 
+app.get("/api/v1/suggestions", (req, res) => {
+  const indexedDocs = db.documents.filter((d) => d.status === "indexed");
+  const suggestions = [];
+  const seen = new Set();
+  const add = (q) => {
+    if (!seen.has(q) && suggestions.length < 8) {
+      seen.add(q);
+      suggestions.push(q);
+    }
+  };
+
+  for (const doc of indexedDocs) {
+    const n = doc.name.toLowerCase();
+    if (n.includes("overview")) {
+      add("What is the NAAC grade and NIRF ranking of Galgotias University?");
+    } else if (n.includes("latest_updates")) {
+      add("What are the latest 2026–2027 admissions updates for Galgotias University?");
+    } else if (n.includes("programs_fees")) {
+      add("What is the B.Tech, BCA, and MBA fee structure at Galgotias University?");
+    } else if (n.includes("postgrad_law_pharmacy")) {
+      add("What is the fee for MCA, M.Tech, B.A. LL.B., and B.Pharm?");
+    } else if (n.includes("academic_rules")) {
+      add("What is the 75% attendance rule and passing criteria at Galgotias University?");
+      add("How is the 10-point grading system and CGPA calculated?");
+    } else if (n.includes("placements")) {
+      add("What are the placement packages and top recruiters at Galgotias University?");
+    } else if (n.includes("library_transport")) {
+      add("What are the library timings, hostel fees, and transport bus fees?");
+    } else {
+      const cleanName = doc.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      add(`What are the key details in ${cleanName}?`);
+    }
+  }
+
+  res.json({ suggestions });
+});
+
 app.get("/api/v1/chats", async (req, res) => {
   const chats = db.chats
     .filter((c) => c.userId === req.user.id)

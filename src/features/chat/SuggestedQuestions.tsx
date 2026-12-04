@@ -1,12 +1,25 @@
 import { motion } from 'framer-motion';
 import { GraduationCap, Sparkles } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { SUGGESTED_QUESTIONS } from '@/lib/constants';
+import { getSuggestions } from '@/services/api';
 
 interface SuggestedQuestionsProps {
   onSelect: (question: string) => void;
 }
 
 export function SuggestedQuestions({ onSelect }: SuggestedQuestionsProps) {
+  const { data: dynamicSuggestions } = useQuery({
+    queryKey: ['suggestions'],
+    queryFn: getSuggestions,
+    staleTime: 30_000,
+  });
+
+  const questions =
+    dynamicSuggestions && dynamicSuggestions.length > 0
+      ? dynamicSuggestions
+      : SUGGESTED_QUESTIONS;
+
   return (
     <div className="flex flex-col items-center justify-center flex-1 px-6 py-12">
       <motion.div
@@ -27,7 +40,7 @@ export function SuggestedQuestions({ onSelect }: SuggestedQuestionsProps) {
       </motion.div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-2xl">
-        {SUGGESTED_QUESTIONS.map((q, i) => (
+        {questions.map((q, i) => (
           <motion.button
             key={q}
             initial={{ opacity: 0, y: 12 }}
