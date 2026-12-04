@@ -90,6 +90,16 @@ async function loadDb() {
         name: "Galgotias_Library_Transport_Hostel_AntiRagging.txt",
         category: "Campus Services",
       },
+      {
+        file: "galgotias_phd_research_fellowships.txt",
+        name: "Galgotias_PhD_Research_Fellowships.txt",
+        category: "Research & Ph.D.",
+      },
+      {
+        file: "galgotias_refund_loan_grievance_medical.txt",
+        name: "Galgotias_Refund_Loan_Grievance_Medical.txt",
+        category: "Student Support",
+      },
     ];
 
     const seededDocs = [];

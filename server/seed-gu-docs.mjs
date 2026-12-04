@@ -188,6 +188,20 @@ const guDocs = [
     department: "All Departments",
     semester: null,
   },
+  {
+    file: "galgotias_phd_research_fellowships.txt",
+    name: "Galgotias_PhD_Research_Fellowships.txt",
+    category: "Research & Ph.D.",
+    department: "All Departments",
+    semester: null,
+  },
+  {
+    file: "galgotias_refund_loan_grievance_medical.txt",
+    name: "Galgotias_Refund_Loan_Grievance_Medical.txt",
+    category: "Student Support",
+    department: "All Departments",
+    semester: null,
+  },
 ];
 
 // Keep ONLY Galgotias University Greater Noida official documents (replace all existing docs)
