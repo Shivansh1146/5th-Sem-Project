@@ -257,9 +257,9 @@ export function SettingsPage() {
               )}
             >
               <motion.span
-                animate={{ x: notifications ? 20 : 2 }}
+                animate={{ x: notifications ? 20 : 0 }}
                 transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-                className={cn('absolute top-1 h-4 w-4 rounded-full shadow-sm', notifications ? 'bg-white dark:bg-black' : 'bg-white dark:bg-neutral-400')}
+                className={cn('absolute top-1 left-0.5 h-4 w-4 rounded-full shadow-sm', notifications ? 'bg-white dark:bg-black' : 'bg-white dark:bg-neutral-400')}
               />
             </button>
           </div>
