@@ -213,7 +213,7 @@ Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 ## 8. Demo Accounts & Authentication Flow
 
-When `server/data/database.json` does not exist yet, the backend automatically seeds two accounts and the 4 official **Galgotias University, Greater Noida** documents from `server/gu-docs/`:
+When `server/data/database.json` does not exist yet, the backend automatically seeds two accounts and the 9 official **Galgotias University, Greater Noida** documents from `server/gu-docs/`:
 
 | Role        | Email                | Password      | Capabilities                                                                 |
 | ----------- | -------------------- | ------------- | ---------------------------------------------------------------------------- |
@@ -249,7 +249,7 @@ On the **Login** page, you can either enter credentials manually, use the **Fill
 - Program-wise fee answers are formatted as structured bullets; if a program fee is not explicitly present in indexed text, the assistant now states that clearly instead of showing unrelated values.
 
 4. **Official Galgotias University, Greater Noida Knowledge Base (`server/gu-docs/`):**
-   - Run `node server/seed-gu-docs.mjs` (after starting the backend at least once so `server/data/database.json` exists) to replace any sample documents with the 4 official Galgotias University, Greater Noida knowledge documents:
+   - Run `node server/seed-gu-docs.mjs` (after starting the backend at least once so `server/data/database.json` exists) to replace any sample documents with the 9 official Galgotias University, Greater Noida knowledge documents:
      - `Galgotias_University_Official_Overview.txt` (Overview, leadership, NAAC A+ 3.37 CGPA, NIRF/THE/QS rankings, 25 schools & departments, official portals)
      - `Galgotias_Programs_Fees_Admission_Guide.txt` (UG/PG/Ph.D. programs, tuition fees, eligibility, hostel & mess fees, scholarship waivers)
      - `Galgotias_Academic_Rules_Examination_Grading.txt` (75% attendance rule, IA/MTE/SEE passing criteria, 10-point relative grading, SGPA/CGPA, academic calendar)
@@ -401,7 +401,7 @@ You can run AcadIQ either connected to the Express backend or standalone in mock
 
 ### Option A — One-Click Full-Stack Deploy on Render (Recommended)
 
-`server/index.js` automatically serves the built Vite frontend (`dist/`) and seeds the 4 official Galgotias University, Greater Noida documents on first boot.
+`server/index.js` automatically serves the built Vite frontend (`dist/`) and seeds the 9 official Galgotias University, Greater Noida documents on first boot.
 
 1. Push your repo to GitHub (`render.yaml` is included).
 2. On [Render](https://render.com), click **New + → Blueprint** (or **Web Service**) and connect `Shivansh1146/5th-Sem-Project`.
