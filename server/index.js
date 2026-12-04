@@ -7,6 +7,7 @@ import multer from "multer";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { MongoClient } from "mongodb";
 import { PDFParse } from "pdf-parse";
 import { z } from "zod";
 
@@ -33,17 +34,36 @@ app.use(express.json({ limit: "2mb" }));
 const id = (prefix) => `${prefix}-${crypto.randomBytes(8).toString("hex")}`;
 const now = () => new Date().toISOString();
 
+let mongoCollection = null;
+if (process.env.MONGODB_URI) {
+  const client = new MongoClient(process.env.MONGODB_URI);
+  await client.connect();
+  mongoCollection = client.db(process.env.MONGODB_DB || "acadiq").collection("state");
+  console.log("Connected to MongoDB persistence");
+}
+
 let writeQueue = Promise.resolve();
 function saveDb(nextDb) {
-  writeQueue = writeQueue.then(() =>
-    fs.writeFile(DATA_FILE, JSON.stringify(nextDb, null, 2), "utf8")
-  );
+  writeQueue = writeQueue.then(async () => {
+    if (mongoCollection) {
+      await mongoCollection.replaceOne(
+        { _id: "acadiq_db" },
+        { _id: "acadiq_db", ...nextDb },
+        { upsert: true }
+      );
+      return;
+    }
+    await fs.writeFile(DATA_FILE, JSON.stringify(nextDb, null, 2), "utf8");
+  });
   return writeQueue;
 }
 
 async function loadDb() {
   try {
-    const parsed = JSON.parse(await fs.readFile(DATA_FILE, "utf8"));
+    const parsed = mongoCollection
+      ? await mongoCollection.findOne({ _id: "acadiq_db" })
+      : JSON.parse(await fs.readFile(DATA_FILE, "utf8"));
+    if (!parsed) throw new Error("Empty DB");
     return {
       users: parsed.users || [],
       chats: parsed.chats || [],
