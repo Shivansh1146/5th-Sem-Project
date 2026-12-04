@@ -161,6 +161,10 @@ PORT=8000
 JWT_SECRET=replace-with-a-long-random-secret
 DATA_DIR=server/data
 UPLOAD_DIR=server/uploads
+
+# Optional: MongoDB Atlas persistence (falls back to server/data/database.json if unset)
+MONGODB_URI=
+MONGODB_DB=acadiq
 ```
 
 > **Note:** On production deployments, always set `JWT_SECRET` to a strong random string.
@@ -251,9 +255,14 @@ On the **Login** page, you can either enter credentials manually, use the **Fill
 4. **Official Galgotias University, Greater Noida Knowledge Base (`server/gu-docs/`):**
    - Run `node server/seed-gu-docs.mjs` (after starting the backend at least once so `server/data/database.json` exists) to replace any sample documents with the 9 official Galgotias University, Greater Noida knowledge documents:
      - `Galgotias_University_Official_Overview.txt` (Overview, leadership, NAAC A+ 3.37 CGPA, NIRF/THE/QS rankings, 25 schools & departments, official portals)
-     - `Galgotias_Programs_Fees_Admission_Guide.txt` (UG/PG/Ph.D. programs, tuition fees, eligibility, hostel & mess fees, scholarship waivers)
+     - `Galgotias_Official_Latest_Updates_2027.txt` (2026–2027 admissions, GEEE / CUET / JEE / CLAT / CAT pathways & session updates)
+     - `Galgotias_Programs_Fees_Admission_Guide.txt` (B.Tech, BCA, BBA, MBA tuition fees, eligibility, hostel & Sodexo mess fees, scholarship waivers)
+     - `Galgotias_Postgrad_Law_Pharmacy_Fees.txt` (MCA, M.Tech, B.A. LL.B. (Hons.), B.Pharm tuition fees, exam fees & eligibility)
      - `Galgotias_Academic_Rules_Examination_Grading.txt` (75% attendance rule, IA/MTE/SEE passing criteria, 10-point relative grading, SGPA/CGPA, academic calendar)
      - `Galgotias_Placements_Campus_Life.txt` (Placement stats, top recruiters, MoUs, clubs, sports, campus life)
+     - `Galgotias_Library_Transport_Hostel_AntiRagging.txt` (Library timings & borrowing limits, transport bus fees, hostel conduct, UGC zero-tolerance anti-ragging policy)
+     - `Galgotias_PhD_Research_Fellowships.txt` (Ph.D. eligibility, NET/GATE exemptions, fellowship stipends, Scopus/SCI/WoS publications, plagiarism limit)
+     - `Galgotias_Refund_Loan_Grievance_Medical.txt` (UGC fee refund policy, education loan tie-ups, SGRC/Ombudsman, ICC, 24x7 HCL Healthcare medical services)
 
 ---
 
@@ -276,6 +285,7 @@ Base URL: `http://localhost:8000/api/v1`
 
 | Method   | Endpoint               | Auth   | Description                                                        |
 | -------- | ---------------------- | ------ | ------------------------------------------------------------------ |
+| `GET`    | `/suggestions`         | Bearer | Dynamic suggested questions generated from indexed documents       |
 | `GET`    | `/chats`               | Bearer | List current user's chat summaries                                 |
 | `POST`   | `/chats`               | Bearer | Create a new chat                                                  |
 | `DELETE` | `/chats`               | Bearer | Delete all chats & messages for current user                       |
@@ -405,7 +415,8 @@ You can run AcadIQ either connected to the Express backend or standalone in mock
 
 1. Push your repo to GitHub (`render.yaml` is included).
 2. On [Render](https://render.com), click **New + → Blueprint** (or **Web Service**) and connect `Shivansh1146/5th-Sem-Project`.
-3. Render reads `render.yaml` (`npm install && npm run build`, start `npm start`) and auto-generates `JWT_SECRET`.
+3. Render reads `render.yaml` (`npm install --include=dev && npm run build`, start `npm start`) and auto-generates `JWT_SECRET`.
+4. Add `MONGODB_URI` (your MongoDB Atlas `mongodb+srv://...` URI) and `MONGODB_DB=acadiq` in Render's **Environment** tab for permanent cloud persistence across free-tier restarts/sleeps.
 
 ### Option B — Split Deploy (Vercel Frontend + Render Backend)
 
