@@ -80,9 +80,6 @@ async function http<T>(path: string, options?: RequestInit): Promise<T> {
     if (res.status === 401) {
       localStorage.removeItem("rag_token");
       localStorage.removeItem("acadiq-auth");
-      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-        window.location.href = "/login";
-      }
     }
     const err = await res
       .json()
@@ -368,9 +365,6 @@ export async function downloadDocument(
     if (res.status === 401) {
       localStorage.removeItem("rag_token");
       localStorage.removeItem("acadiq-auth");
-      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-        window.location.href = "/login";
-      }
     }
     const err = await res.json().catch(() => ({ message: "Download failed" }));
     throw new Error(err.message || `HTTP ${res.status}`);
